@@ -248,7 +248,6 @@ a:focus-visible {
     line-height: 1;
 }
 
-
 .report-heading {
     display: flex;
     align-items: flex-start;
@@ -507,7 +506,7 @@ a:focus-visible {
     animation: sidebar-appear 180ms ease-out;
 }
 
-/* Keep your existing sidebar-appear keyframes */
+@keyframes sidebar-appear { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
 /* Phones only: display the details as a modal */
 
@@ -829,26 +828,6 @@ a:focus-visible {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .report-layout.sidebar-open .detail-sidebar {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    right: auto;
-    bottom: auto;
-
-    width: calc(100% - 32px);
-    max-width: 560px;
-    max-height: 82vh;
-
-    margin: 0;
-    box-sizing: border-box;
-    overflow-y: auto;
-
-    transform: translate(-50%, -50%);
-    z-index: 1001;
-    animation: none;
-    }
-    
     .principles-grid {
         grid-template-columns: minmax(0, 1fr);
         gap: 22px;
@@ -915,3 +894,744 @@ a:focus-visible {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* VPN simulation controls */
+
+.vpn-simulation-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 18px 30px;
+    margin-bottom: 24px;
+    padding: 22px 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.vpn-simulation-info h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 650;
+}
+
+.vpn-simulation-info p:last-child {
+    max-width: 560px;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.vpn-simulation-controls {
+    display: grid;
+    gap: 12px;
+    min-width: 235px;
+}
+
+.vpn-simulation-toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.vpn-simulation-toggle input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.vpn-toggle-track {
+    display: inline-flex;
+    align-items: center;
+    width: 46px;
+    height: 26px;
+    padding: 3px;
+    border-radius: 20px;
+    background: #a9a79f;
+    transition: background-color 180ms ease;
+}
+
+.vpn-toggle-knob {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    transition: transform 180ms ease;
+}
+
+.vpn-simulation-toggle input:checked + .vpn-toggle-track {
+    background: var(--accent);
+}
+
+.vpn-simulation-toggle input:checked
+    + .vpn-toggle-track .vpn-toggle-knob {
+    transform: translateX(20px);
+}
+
+.vpn-simulation-toggle input:focus-visible
+    + .vpn-toggle-track {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.vpn-simulation-toggle input:disabled
+    + .vpn-toggle-track {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.vpn-profile-label {
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 650;
+}
+
+#vpn-profile {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+}
+
+#vpn-profile:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.vpn-simulation-status {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+/* VPN details action */
+.vpn-view-details {
+    display: inline-flex;
+    align-items: center;
+
+    margin-top: 12px;
+    padding: 0;
+
+    border: none;
+    background: transparent;
+
+    color: var(--simulation-purple);
+
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.vpn-view-details:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+.vpn-view-details:focus-visible {
+    outline: 2px solid var(--simulation-purple);
+    outline-offset: 4px;
+    border-radius: 3px;
+}
+
+/* VPN educational sections inside the existing sidebar */
+#detail-education-sections .detail-section:first-child {
+    padding-top: 0;
+}
+
+#detail-education-sections .detail-section:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+#detail-education-sections .detail-section p {
+    white-space: pre-line;
+}
+
+/* Simulated finding indicator */
+
+.finding-card-simulation-badge {
+    display: inline-block;
+    padding: 3px 6px;
+    border-radius: 3px;
+    background: rgba(166, 56, 48, 0.10);
+    color: var(--accent);
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: 0.5px;
+}
+
+/* Additional network information in the details sidebar */
+
+.detail-metadata {
+    display: grid;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.detail-metadata-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 11px;
+}
+
+.detail-metadata-label {
+    color: var(--text-muted);
+}
+
+.detail-metadata-value {
+    color: var(--text);
+    font-weight: 650;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+    .vpn-simulation-panel {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 18px;
+    }
+
+    .vpn-simulation-controls {
+        min-width: 0;
+    }
+}
+
+.vpn-simulation-watermark {
+    position: absolute;
+    z-index: 0;
+    top: 50%;
+    right: -62px;
+    width: 190px;
+    height: 190px;
+    transform: translateY(-50%);
+    color: var(--simulation-purple);
+    opacity: 0.12;
+    pointer-events: none;
+}
+
+/* Simulated cards use the same charcoal surface as the panel. */
+.finding-card.is-simulated {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-color: var(--simulation-border);
+    background: var(--simulation-surface);
+    color: var(--simulation-text);
+}
+
+.finding-card.is-simulated:hover {
+    border-color: #777777;
+    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.15);
+}
+
+.finding-card.is-simulated[aria-pressed="true"] {
+    border-color: var(--simulation-purple);
+    box-shadow: 0 0 0 1px var(--simulation-purple);
+}
+
+.finding-card.is-simulated .finding-card-category,
+.finding-card.is-simulated .finding-card-description {
+    color: var(--simulation-muted);
+}
+
+.finding-card.is-simulated .finding-card-title {
+    color: var(--simulation-text);
+}
+
+.finding-card.is-simulated .finding-card-value {
+    color: var(--simulation-value);
+}
+
+.finding-card.is-simulated .finding-card-action {
+    border-top-color: var(--simulation-border);
+    color: var(--simulation-value);
+}
+
+.finding-card-simulation-badge {
+    display: inline-block;
+    position: relative;
+    z-index: 1;
+    padding: 3px 7px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.10);
+    color: var(--simulation-purple);
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: 0.5px;
+}
+
+/* Watermark SVG is inserted by app.js on simulated cards. */
+.finding-card-watermark {
+    position: absolute;
+    z-index: 0;
+    top: 50%;
+    right: -48px;
+    width: 145px;
+    height: 145px;
+    transform: translateY(-50%);
+    color: var(--simulation-purple);
+    opacity: 0.12;
+    pointer-events: none;
+}
+
+.finding-card.is-simulated > :not(.finding-card-watermark) {
+    position: relative;
+    z-index: 1;
+}
+
+@media (max-width: 760px) {
+    .report-heading-actions .report-action-row {
+        justify-content: flex-start;
+        gap: 13px;
+    }
+
+    .vpn-simulation-panel:not([hidden]) {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 19px;
+    }
+
+    .vpn-simulation-watermark {
+        right: -75px;
+        width: 160px;
+        height: 160px;
+    }
+}
+
+@media (max-width: 420px) {
+    .report-heading-actions .report-action-row {
+        flex-wrap: wrap;
+    }
+}
+
+
+/* =========================================
+   EXPOSR VPN SIMULATION — FINAL VISUAL FIX
+========================================= */
+
+:root {
+    --simulation-purple: oklch(0.691998 0.182015 288);
+    --simulation-dark: #3C3C3C;
+    --simulation-border: #505050;
+    --simulation-text: #FFFFFF;
+    --simulation-muted: #C6C6C6;
+    --simulation-value: #E88B80;
+}
+
+/* 1. Keep VPN toggle and Rescan horizontally aligned */
+
+#report .report-heading-actions .report-action-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 20px;
+}
+
+#report .report-heading-actions .vpn-simulation-toggle {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.vpn-simulation-toggle input:checked + .vpn-toggle-track {
+    background: var(--simulation-purple);
+}
+
+/* 2. Dark-grey simulation panel */
+
+#report .vpn-simulation-panel:not([hidden]) {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    align-items: center;
+    gap: 20px 30px;
+    overflow: hidden;
+
+    padding: 26px 28px;
+    margin-bottom: 28px;
+
+    background: var(--simulation-dark);
+    color: var(--simulation-text);
+
+    border: 1px solid var(--simulation-border);
+    border-radius: var(--radius);
+}
+
+.vpn-simulation-content,
+.vpn-simulation-controls,
+#vpn-simulation-status {
+    position: relative;
+    z-index: 1;
+}
+
+.vpn-simulation-panel .eyebrow {
+    color: var(--simulation-purple);
+}
+
+.vpn-simulation-panel h3 {
+    color: var(--simulation-text);
+}
+
+.vpn-simulation-description,
+.vpn-simulation-controls label {
+    color: var(--simulation-muted);
+}
+
+.vpn-simulation-controls label {
+    font-size: 12px;
+    font-weight: 650;
+}
+
+#vpn-profile {
+    background: #303030;
+    color: var(--simulation-text);
+    border: 1px solid #606060;
+}
+
+#vpn-profile option {
+    background: #303030;
+    color: #FFFFFF;
+}
+
+#vpn-simulation-status {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--simulation-border);
+    color: var(--simulation-muted);
+    font-size: 12px;
+}
+
+
+/* VPN-aware sidebar */
+.detail-sidebar.is-vpn-context {
+    background: #3C3C3C;
+    border-color: #505050;
+    color: #FFFFFF;
+}
+
+/* Sidebar heading and text */
+.detail-sidebar.is-vpn-context .detail-category {
+    color: oklch(0.691998 0.182015 288);
+}
+
+.detail-sidebar.is-vpn-context .detail-title,
+.detail-sidebar.is-vpn-context .detail-section h4 {
+    color: #FFFFFF;
+}
+
+.detail-sidebar.is-vpn-context .detail-short-description,
+.detail-sidebar.is-vpn-context .detail-section p {
+    color: #C6C6C6;
+}
+
+/* Close button */
+.detail-sidebar.is-vpn-context .close-sidebar {
+    background: #3C3C3C;
+    color: #FFFFFF;
+    border-color: #505050;
+}
+
+/* Summary value card */
+.detail-sidebar.is-vpn-context .detail-value-box {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    background: #303030;
+    border-color: #505050;
+    color: #FFFFFF;
+}
+
+.detail-sidebar.is-vpn-context .detail-label {
+    color: #C6C6C6;
+}
+
+.detail-sidebar.is-vpn-context .detail-value {
+    color: #E88B80;
+}
+
+.detail-sidebar.is-vpn-context .detail-source {
+    color: #C6C6C6;
+}
+
+/* Incognito watermark */
+.detail-value-watermark {
+    display: none;
+}
+
+.detail-sidebar.is-vpn-context .detail-value-watermark {
+    display: block;
+    position: absolute;
+    z-index: 0;
+
+    width: 145px;
+    height: 145px;
+
+    right: -45px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    color: oklch(0.691998 0.182015 288);
+    opacity: 0.12;
+
+    pointer-events: none;
+}
+
+/* Keep content above the watermark */
+.detail-sidebar.is-vpn-context .detail-value-box > :not(.detail-value-watermark) {
+    position: relative;
+    z-index: 1;
+}
+
+/* Example IP / ISP summary */
+.detail-summary-extra {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+
+    margin-top: 18px;
+    padding-top: 14px;
+
+    border-top: 1px solid #505050;
+}
+
+.detail-summary-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.detail-summary-item span {
+    color: #C6C6C6;
+    font-size: 11px;
+}
+
+.detail-summary-item strong {
+    color: #E88B80;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* Educational section dividers */
+.detail-sidebar.is-vpn-context .detail-section {
+    border-bottom-color: #505050;
+}
+
+.detail-sidebar.is-vpn-context .detail-section.protection-section {
+    border-bottom: 0;
+}
+
+/* 3. Incognito watermark in simulation panel */
+
+.vpn-simulation-watermark {
+    position: absolute;
+    top: 50%;
+    right: -65px;
+
+    width: 190px;
+    height: 190px;
+
+    color: var(--simulation-purple);
+    opacity: 0.12;
+
+    transform: translateY(-50%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* 4. Dark-grey simulated finding cards */
+
+.finding-card.is-simulated {
+    position: relative;
+    overflow: hidden;
+
+    background: var(--simulation-dark) !important;
+    color: var(--simulation-text);
+
+    border: 1px solid var(--simulation-border);
+}
+
+/* Keep card content above the watermark */
+
+.finding-card.is-simulated > :not(.finding-card-watermark) {
+    position: relative;
+    z-index: 1;
+}
+
+.finding-card.is-simulated .finding-card-category {
+    color: var(--simulation-muted);
+}
+
+.finding-card.is-simulated .finding-card-title {
+    color: var(--simulation-text);
+}
+
+.finding-card.is-simulated .finding-card-value {
+    color: var(--simulation-value);
+}
+
+.finding-card.is-simulated .finding-card-description {
+    color: var(--simulation-muted);
+}
+
+.finding-card.is-simulated .finding-card-action {
+    color: var(--simulation-value);
+    border-top-color: var(--simulation-border);
+}
+
+.finding-card.is-simulated:hover {
+    border-color: #777777;
+}
+
+/* 5. Cropped purple incognito watermark */
+
+.finding-card-watermark {
+    position: absolute;
+
+    width: 145px;
+    height: 145px;
+
+    right: -58px;
+    top: 50%;
+
+    color: var(--simulation-purple);
+    opacity: 0.13;
+
+    transform: translateY(-50%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* 6. SIMULATED badge */
+
+.finding-card-simulation-badge {
+    position: relative;
+    z-index: 1;
+
+    background: rgba(255, 255, 255, 0.10);
+    color: var(--simulation-purple);
+
+    padding: 3px 7px;
+    border-radius: 4px;
+
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: 0.5px;
+}
+
+/* 7. Responsive layout */
+
+@media (max-width: 760px) {
+    #report .report-heading-actions .report-action-row {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+
+    #report .vpn-simulation-panel:not([hidden]) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+/* VPN toggle - incognito identity */
+
+.vpn-toggle-track {
+    width: 54px !important;
+    height: 32px !important;
+    padding: 3px !important;
+    background: #B83A2D !important;
+    border-radius: 30px;
+    box-shadow: none;
+    transition:
+        background 200ms ease,
+        box-shadow 200ms ease;
+}
+
+.vpn-toggle-knob {
+    display: grid;
+    place-items: center;
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 50%;
+    background: #FFFFFF;
+    transform: translateX(0);
+    transition:
+        transform 200ms ease,
+        background 200ms ease;
+}
+
+.vpn-toggle-icon {
+    width: 17px;
+    height: 17px;
+    color: #858585;
+    transition: color 200ms ease;
+}
+
+/* Active state */
+
+.vpn-simulation-toggle input:checked
+    + .vpn-toggle-track {
+    background: oklch(0.691998 0.182015 288) !important;
+
+    box-shadow:
+        0 0 0 2px rgba(153, 133, 255, 0.18),
+        0 0 12px rgba(153, 133, 255, 0.55),
+        0 0 24px rgba(153, 133, 255, 0.25);
+}
+
+.vpn-simulation-toggle input:checked
+    + .vpn-toggle-track
+    .vpn-toggle-knob {
+    transform: translateX(22px);
+}
+
+.vpn-simulation-toggle input:checked
+    + .vpn-toggle-track
+    .vpn-toggle-icon {
+    color: oklch(0.691998 0.182015 288);
+}
+
+/* Keyboard accessibility */
+
+.vpn-simulation-toggle input:focus-visible
+    + .vpn-toggle-track {
+    outline: 3px solid oklch(0.691998 0.182015 288);
+    outline-offset: 4px;
+}
+
+/* Disabled state */
+
+.vpn-simulation-toggle input:disabled
+    + .vpn-toggle-track {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* VPN-context details: maintain contrast for metadata and header. */
+.detail-sidebar.is-vpn-context .detail-sidebar-header .eyebrow { color: var(--simulation-purple); }
+.detail-sidebar.is-vpn-context .detail-metadata-label { color: var(--simulation-muted); }
+.detail-sidebar.is-vpn-context .detail-metadata-value { color: var(--simulation-text); }

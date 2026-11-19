@@ -1,4 +1,3 @@
-
 "use strict";
 
 const scanButton = document.getElementById("start-scan");
@@ -26,7 +25,37 @@ const detailProtection = document.getElementById("detail-protection");
 let explanations = null;
 let findings = [];
 let selectedFindingId = null;
+let actualFindings = [];
 
+const detailValueLabel = document.getElementById(
+    "detail-value-label"
+);
+
+const detailMetadata = document.getElementById("detail-metadata");
+
+const detailEducationSections = document.getElementById(
+    "detail-education-sections"
+);
+
+const vpnViewDetailsButton = document.getElementById(
+    "vpn-view-details"
+);
+
+const detailValueBox = detailValue.closest(".detail-value-box");
+
+const detailSummaryExtra = document.getElementById(
+    "detail-summary-extra"
+);
+
+const regularDetailSections = [
+    detailDescription.closest(".detail-section"),
+    detailMisuse.closest(".detail-section"),
+    detailLimitations.closest(".detail-section"),
+    detailProtection.closest(".detail-section")
+].filter(Boolean);
+
+let sidebarReturnFocus = null;
+let sidebarMode = null; // "finding" or "vpn"
 
 /* Load the explanation knowledge base from Flask. */
 
@@ -192,6 +221,36 @@ function getCategory(finding) {
     );
 }
 
+function refreshDisplayedFindings() {
+    findings = ExposrVPN.getDisplayedFindings(actualFindings);
+    renderFindings();
+
+    const availableCount = findings.filter(
+        (finding) => finding.status === "available"
+    ).length;
+    
+    reportStatus.textContent =
+        `${availableCount} of ${findings.length} observations available` +
+        ExposrVPN.getStatusSuffix();
+
+    if (sidebarMode === "vpn" && reportLayout.classList.contains("sidebar-open")) {
+        showVpnDetails(false);
+    } else if (selectedFindingId) {
+        const selectedFinding = findings.find(
+            (finding) => finding.id === selectedFindingId
+        );
+
+        if (selectedFinding) {
+            const selectedCard = Array.from(
+                findingsGrid.querySelectorAll(".finding-card")
+            ).find(
+                (card) => card.dataset.findingId === selectedFindingId
+            );
+            selectedCard?.setAttribute("aria-pressed", "true");
+            showFindingDetails(selectedFinding);
+        }
+    }
+}
 
 /* Create one clickable finding card. */
 
@@ -219,7 +278,53 @@ function renderFindingCard(finding) {
     );
     indicator.setAttribute("aria-hidden", "true");
 
-    top.append(category, indicator);
+    top.appendChild(category);
+
+    // Apply simulated card styling and watermark.
+    if (finding.simulated || (ExposrVPN.isVpnDetected() && ["ip_address", "isp_information"].includes(finding.id))) {
+        card.classList.add("is-simulated");
+
+        const svgNamespace = "http://www.w3.org/2000/svg";
+
+        const watermark = document.createElementNS(
+            svgNamespace,
+            "svg"
+        );
+
+        watermark.setAttribute("viewBox", "0 0 16 16");
+        watermark.setAttribute("aria-hidden", "true");
+        watermark.setAttribute("focusable", "false");
+
+        watermark.classList.add("finding-card-watermark");
+
+        const path = document.createElementNS(
+            svgNamespace,
+            "path"
+        );
+
+        path.setAttribute("fill", "currentColor");
+        path.setAttribute("fill-rule", "evenodd");
+
+        path.setAttribute(
+            "d",
+            "m4.736 1.968-.892 3.269-.014.058C2.113 5.568 1 6.006 1 6.5 1 7.328 4.134 8 8 8s7-.672 7-1.5c0-.494-1.113-.932-2.83-1.205l-.014-.058-.892-3.27c-.146-.533-.698-.849-1.239-.734C9.411 1.363 8.62 1.5 8 1.5s-1.411-.136-2.025-.267c-.541-.115-1.093.2-1.239.735m.015 3.867a.25.25 0 0 1 .274-.224c.9.092 1.91.143 2.975.143a30 30 0 0 0 2.975-.143.25.25 0 0 1 .05.498c-.918.093-1.944.145-3.025.145s-2.107-.052-3.025-.145a.25.25 0 0 1-.224-.274M3.5 10h2a.5.5 0 0 1 .5.5v1a1.5 1.5 0 0 1-3 0v-1a.5.5 0 0 1 .5-.5m-1.5.5q.001-.264.085-.5H2a.5.5 0 0 1 0-1h3.5a1.5 1.5 0 0 1 1.488 1.312 3.5 3.5 0 0 1 2.024 0A1.5 1.5 0 0 1 10.5 9H14a.5.5 0 0 1 0 1h-.085q.084.236.085.5v1a2.5 2.5 0 0 1-5 0v-.14l-.21-.07a2.5 2.5 0 0 0-1.58 0l-.21.07v.14a2.5 2.5 0 0 1-5 0zm8.5-.5h2a.5.5 0 0 1 .5.5v1a1.5 1.5 0 0 1-3 0v-1a.5.5 0 0 1 .5-.5"
+        );
+
+        watermark.appendChild(path);
+        card.appendChild(watermark);
+    }
+
+    if (finding.simulated) {
+        const simulationBadge = document.createElement("span");
+
+        simulationBadge.className = "finding-card-simulation-badge";
+        simulationBadge.textContent = "SIMULATED";
+
+        top.appendChild(simulationBadge);
+    }
+
+    top.appendChild(indicator);
+
     card.appendChild(top);
 
     const title = document.createElement("h3");
@@ -269,11 +374,145 @@ function renderFindings() {
         }`;
 }
 
+function renderFindingMetadata(finding) {
+    detailMetadata.replaceChildren();
 
+    const details =
+        finding.id === "isp_information" &&
+        finding.details &&
+        typeof finding.details === "object"
+            ? finding.details
+            : null;
+
+    if (!details) {
+        detailMetadata.hidden = true;
+        return;
+    }
+
+    const asn = details.asn;
+
+    const asnValue =
+        asn === null || asn === undefined
+            ? null
+            : /^AS/i.test(String(asn))
+                ? String(asn)
+                : `AS${asn}`;
+
+    const location = [
+        details.city,
+        details.country
+    ].filter(Boolean).join(", ");
+
+    const rows = [
+        ["Organisation", details.organisation],
+        ["ASN", asnValue],
+        ["ASN name", details.asn_name],
+        ["Connection type", details.connection_type],
+        ["Network location", location]
+    ];
+
+    let rowCount = 0;
+
+    rows.forEach(([label, value]) => {
+        if (value === null || value === undefined || value === "") {
+            return;
+        }
+
+        const row = document.createElement("div");
+        row.className = "detail-metadata-row";
+
+        const labelElement = document.createElement("span");
+        labelElement.className = "detail-metadata-label";
+        labelElement.textContent = label;
+
+        const valueElement = document.createElement("span");
+        valueElement.className = "detail-metadata-value";
+        valueElement.textContent = String(value);
+
+        row.append(labelElement, valueElement);
+        detailMetadata.appendChild(row);
+
+        rowCount++;
+    });
+
+    detailMetadata.hidden = rowCount === 0;
+}
+
+function createSidebarSection(title, content) {
+    const section = document.createElement("section");
+    section.className = "detail-section";
+
+    const heading = document.createElement("h4");
+    heading.textContent = title;
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = content;
+
+    section.append(heading, paragraph);
+
+    return section;
+}
+
+function resetSidebarContent() {
+    detailEducationSections.hidden = true;
+    detailEducationSections.replaceChildren();
+
+    regularDetailSections.forEach((section) => {
+        section.hidden = false;
+    });
+    detailSidebar.classList.remove("is-vpn-context");
+
+    detailSummaryExtra.replaceChildren();
+    detailSummaryExtra.hidden = true;
+
+    detailValueBox.hidden = false;
+
+    if (detailValueBox) {
+        detailValueBox.hidden = false;
+    }
+}
+
+function addSummaryItem(label, value) {
+    if (
+        value === null ||
+        value === undefined ||
+        value === ""
+    ) {
+        return;
+    }
+
+    const item = document.createElement("div");
+    item.className = "detail-summary-item";
+
+    const labelElement = document.createElement("span");
+    labelElement.textContent = label;
+
+    const valueElement = document.createElement("strong");
+    valueElement.textContent = String(value);
+
+    item.append(labelElement, valueElement);
+    detailSummaryExtra.appendChild(item);
+}
 /* Populate the sidebar with the selected finding. */
 
 function showFindingDetails(finding) {
+    
+    const isVpnAffected =
+    finding.simulated === true ||
+    (
+        ExposrVPN.isVpnDetected() &&
+        ["ip_address", "isp_information"].includes(finding.id)
+    );
+
+    resetSidebarContent();
+    detailSidebar.classList.toggle("is-vpn-context", isVpnAffected);
     const explanation = getExplanation(finding);
+
+    setText(
+        detailValueLabel,
+        finding.simulated ? "SIMULATED VALUE" : "OBSERVED VALUE"
+    );
+    renderFindingMetadata(finding);
 
     setText(detailCategory, getCategory(finding));
     setText(detailTitle, getTitle(finding));
@@ -363,15 +602,192 @@ function showFindingDetails(finding) {
     );
 }
 
+function showVpnDetails(shouldOpen = true) {
+    const detected = ExposrVPN.isVpnDetected();
+    const simulated = ExposrVPN.isSimulationEnabled();
+    if (!detected && !simulated) {
+        closeSidebar();
+        return;
+    }
+    resetSidebarContent();
+    detailSidebar.classList.add("is-vpn-context");
+    detailSummaryExtra.hidden = false;
+    detailMetadata.replaceChildren();
+    detailMetadata.hidden = true;
+
+    const ipFinding = findings.find(
+        (finding) => finding.id === "ip_address"
+    );
+
+    const ispFinding = findings.find(
+        (finding) => finding.id === "isp_information"
+    );
+
+    if (detected) {
+        const details = ExposrVPN.getDetectionDetails() || {};
+        const network = details.network || {};
+
+        setText(detailValueLabel, "DETECTION RESULT");
+        setText(detailValue, "VPN connection detected");
+
+        setText(
+            detailSource,
+            "Actual network observation · Network intelligence classification"
+        );
+
+        addSummaryItem(
+            "Observed IP",
+            details.ip || ipFinding?.value
+        );
+
+        addSummaryItem(
+            "Network organisation",
+            network.name || ispFinding?.value
+        );
+
+        addSummaryItem(
+            "Network type",
+            details.network_type
+        );
+
+    } else {
+        const profile = ispFinding?.details || {};
+
+        const location = [
+            profile.city,
+            profile.country
+        ].filter(Boolean).join(", ");
+
+        setText(detailValueLabel, "SIMULATION PROFILE");
+        setText(detailValue, location || "Selected example profile");
+
+        setText(
+            detailSource,
+            "Illustrative values · Visual simulation only"
+        );
+
+        addSummaryItem("Example IP", ipFinding?.value);
+        addSummaryItem("Example ISP", ispFinding?.value);
+    }
+
+    const explanation = explanations?.[
+        detected ? "vpn_detection" : "vpn_simulation"
+    ];
+
+    // Clear any previous finding selection.
+    selectedFindingId = null;
+
+    findingsGrid.querySelectorAll(".finding-card").forEach((card) => {
+        card.setAttribute("aria-pressed", "false");
+    });
+
+    // Set the sidebar heading.
+    setText(
+        detailCategory,
+        detected ? "NETWORK STATUS" : "VPN SIMULATION"
+    );
+
+    setText(
+        detailTitle,
+        explanation?.title ||
+            (detected ? "VPN Connection Detected" : "Explore VPN Exposure")
+    );
+
+    setText(
+        detailShortDescription,
+        explanation?.short_description || ""
+    );
+
+
+    // Hide the four ordinary finding sections.
+    regularDetailSections.forEach((section) => {
+        section.hidden = true;
+    });
+
+    // Clear the VPN education container.
+    detailEducationSections.replaceChildren();
+
+    // Populate educational sections from explanations.json.
+    if (Array.isArray(explanation?.sections)) {
+        explanation.sections.forEach((item) => {
+            detailEducationSections.appendChild(
+                createSidebarSection(
+                    item.title || "Information",
+                    item.content || ""
+                )
+            );
+        });
+    } else {
+        detailEducationSections.appendChild(
+            createSidebarSection(
+                "Information",
+                "Educational information is currently unavailable."
+            )
+        );
+    }
+
+    // Add actual VPN network metadata when detection is real.
+    if (detected) {
+        const details = ExposrVPN.getDetectionDetails() || {};
+        const network = details.network || {};
+        const location = details.location || {};
+        const risk = details.risk || {};
+
+        const metadata = [
+            ["Network organisation", network.name],
+            ["ASN", network.asn == null ? null : `AS${network.asn}`],
+            ["Network type", details.network_type],
+            [
+                "Approximate location",
+                [location.city, location.country].filter(Boolean).join(", ")
+            ],
+            ["Risk level", risk.level],
+            ["Risk score", risk.score]
+        ].filter(([, value]) =>
+            value !== null && value !== undefined && value !== ""
+        );
+
+        if (metadata.length > 0) {
+            const metadataText = metadata
+                .map(([label, value]) => `${label}: ${value}`)
+                .join("\n");
+
+            detailEducationSections.appendChild(
+                createSidebarSection(
+                    "Network information",
+                    metadataText
+                )
+            );
+        }
+    }
+
+    detailEducationSections.hidden = false;
+
+    sidebarMode = "vpn";
+    if (shouldOpen) openSidebar(vpnViewDetailsButton);
+}
+
 
 /* Open the sidebar and make it available to keyboard users. */
 
-function openSidebar() {
+function openSidebar(returnFocusElement = null) {
+    if (returnFocusElement) sidebarReturnFocus = returnFocusElement;
+
+    // This was missing!
     reportLayout.classList.add("sidebar-open");
+
     detailSidebar.setAttribute("aria-hidden", "false");
     detailSidebar.inert = false;
-    if (window.matchMedia("(max-width: 760px)").matches) {
-    detailBackdrop.hidden = false;
+
+    const mobile = window.matchMedia("(max-width: 760px)").matches;
+    detailBackdrop.hidden = !mobile;
+    if (mobile) {
+        detailSidebar.setAttribute("role", "dialog");
+        detailSidebar.setAttribute("aria-modal", "true");
+        closeSidebarButton.focus();
+    } else {
+        detailSidebar.removeAttribute("role");
+        detailSidebar.removeAttribute("aria-modal");
     }
 }
 
@@ -383,7 +799,6 @@ function closeSidebar() {
 
     detailSidebar.setAttribute("aria-hidden", "true");
     detailSidebar.inert = true;
-
     
     const selectedCard = Array.from(
         findingsGrid.querySelectorAll(".finding-card")
@@ -396,9 +811,13 @@ function closeSidebar() {
     });
 
     if (selectedCard) {
-        selectedCard.focus();
+    selectedCard.focus();
+    } else if (sidebarReturnFocus?.isConnected) {
+        sidebarReturnFocus.focus();
     }
 
+    sidebarReturnFocus = null;
+    sidebarMode = null;
     detailBackdrop.hidden = true;
     selectedFindingId = null;
 
@@ -412,6 +831,18 @@ detailBackdrop.addEventListener("click", () => {
 });
 
 document.addEventListener("keydown", (event) => {
+    if (event.key === "Tab" && reportLayout.classList.contains("sidebar-open") &&
+        window.matchMedia("(max-width: 760px)").matches) {
+        const focusables = [...detailSidebar.querySelectorAll("button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex=-1])")].filter(el => !el.hidden);
+        if (focusables.length) {
+            const first = focusables[0], last = focusables[focusables.length - 1];
+            if (event.shiftKey && (document.activeElement === first || !detailSidebar.contains(document.activeElement))) {
+                event.preventDefault(); last.focus();
+            } else if (!event.shiftKey && (document.activeElement === last || !detailSidebar.contains(document.activeElement))) {
+                event.preventDefault(); first.focus();
+            }
+        }
+    }
     if (
         event.key === "Escape" &&
         reportLayout.classList.contains("sidebar-open")
@@ -432,6 +863,8 @@ function selectFinding(findingId) {
     }
 
     selectedFindingId = findingId;
+    sidebarMode = "finding";
+    sidebarReturnFocus = findingsGrid.querySelector(`[data-finding-id="${findingId}"]`);
 
     findingsGrid.querySelectorAll(".finding-card").forEach(
         (card) => {
@@ -457,19 +890,27 @@ async function runScan() {
 
     reportLayout.hidden = true;
     reportLayout.classList.remove("sidebar-open");
+    detailBackdrop.hidden = true;
+    sidebarMode = null;
+    sidebarReturnFocus = null;
+    detailSidebar.removeAttribute("role");
+    detailSidebar.removeAttribute("aria-modal");
 
     detailSidebar.setAttribute("aria-hidden", "true");
     detailSidebar.inert = true;
 
     selectedFindingId = null;
     findings = [];
+    actualFindings = [];
+
+    let vpnDetectionResult = null;
 
     reportEmpty.hidden = false;
     reportEmpty.textContent =
         "Collecting browser observations…";
 
     try {
-        
+        ExposrVPN.beginScan();
         try {
             explanations = await loadExplanations();
         } catch (error) {
@@ -480,6 +921,8 @@ async function runScan() {
 
             explanations = {};
         }
+
+        ExposrVPN.setExplanations(explanations);
 
         if (typeof detectBrowserSignals !== "function") {
             throw new Error(
@@ -553,29 +996,123 @@ async function runScan() {
             );
         }
 
-        findings = [
-            ipFinding,
-            ...browserResults
-        ];
+        let ispFinding = {
+            id: "isp_information",
+            source: "external_ip_intelligence",
+            status: "unavailable",
+            value: null,
+            details: null
+        };
 
+        try {
+            const ispResponse = await fetch("/api/isp");
 
-        renderFindings();
+            if (!ispResponse.ok) {
+                throw new Error(
+                    `ISP endpoint returned HTTP ${ispResponse.status}`
+                );
+            }
 
-        const availableCount = findings.filter(
-            (finding) => finding.status === "available"
-        ).length;
+            const result = await ispResponse.json();
 
-        reportStatus.textContent =
-            `${availableCount} of ${findings.length} observations available`;
+            const validIspResponse =
+                result !== null &&
+                typeof result === "object" &&
+                !Array.isArray(result) &&
+                result.id === "isp_information" &&
+                result.source === "external_ip_intelligence" &&
+                ["available", "unavailable"].includes(result.status) &&
+                (
+                    result.status === "unavailable"
+                        ? result.value === null || result.value === ""
+                        : typeof result.value === "string" &&
+                        result.value.trim().length > 0
+                );
 
-        reportEmpty.hidden = findings.length > 0;
-        reportLayout.hidden = findings.length === 0;
+            if (!validIspResponse) {
+                throw new Error("ISP endpoint returned an invalid response.");
+            }
 
-        if (findings.length === 0) {
-            reportEmpty.textContent =
-                "No observations were returned by the scanner.";
+            ispFinding = result;
+
+        } catch (error) {
+            console.warn(
+                "ISP information unavailable; continuing with other findings:",
+                error
+            );
         }
+
+       // Retrieve VPN detection information.
+        try {
+
+            const vpnResponse = await fetch("/api/vpn");
+
+            if (!vpnResponse.ok) {
+                throw new Error(
+                    `VPN endpoint returned HTTP ${vpnResponse.status}`
+                );
+            }
+
+            const result = await vpnResponse.json();
+
+            const validResponse =
+                result !== null &&
+                typeof result === "object" &&
+                !Array.isArray(result) &&
+                result.id === "vpn_detection" &&
+                result.source === "layer3_intel_open_api" &&
+                ["available", "unavailable"].includes(result.status);
+
+            if (!validResponse) {
+                throw new Error("Invalid VPN detection response.");
+            }
+
+            if (result.status === "available") {
+
+                const details = result.details;
+                const flags = details?.flags;
+
+                if (
+                    !details ||
+                    typeof details.vpn_detected !== "boolean" ||
+                    !flags ||
+                    typeof flags.vpn !== "boolean" ||
+                    details.vpn_detected !== flags.vpn
+                ) {
+                    throw new Error("Invalid VPN detection details.");
+                }
+            }
+
+            vpnDetectionResult = result;
+
+        } catch (error) {
+
+            console.warn(
+                "VPN detection unavailable; continuing with the scan:",
+                error
+            );
+
+            vpnDetectionResult = null;
+        }
+
+        actualFindings = [
+        ipFinding,
+        ispFinding,
+        ...browserResults
+    ];
+
+    ExposrVPN.setDetection(vpnDetectionResult);
+    refreshDisplayedFindings();
+
+    reportEmpty.hidden = findings.length > 0;
+    reportLayout.hidden = findings.length === 0;
+
+    if (findings.length === 0) {
+        reportEmpty.textContent =
+            "No observations were returned by the scanner.";
+    }
     } catch (error) {
+        ExposrVPN.setDetection(null);
         console.error("Exposr scan failed:", error);
 
         reportLayout.hidden = true;
@@ -590,14 +1127,16 @@ async function runScan() {
     }
 }
 
-
-/* Connect the user interface controls. */
-
 scanButton.addEventListener("click", runScan);
 
 closeSidebarButton.addEventListener(
     "click",
     closeSidebar
 );
+
+ExposrVPN.init({
+    onFindingsChange: refreshDisplayedFindings,
+    onOpenDetails: showVpnDetails
+});
 
 runScan();
