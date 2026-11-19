@@ -267,24 +267,31 @@ window.ExposrVPN = (() => {
         vpnDetectionAvailable = false;
         vpnDetected = false;
         vpnDetectionDetails = null;
-        if (
-            result &&
-            result.id === "vpn_detection" &&
-            result.source === "layer3_intel_open_api" &&
+
+        const details = result?.details;
+        const providers = details?.providers;
+        const validProvider = (provider) => provider &&
+            typeof provider.available === "boolean" &&
+            (provider.available
+                ? typeof provider.vpn_detected === "boolean"
+                : provider.vpn_detected === null);
+
+        if (result?.id === "vpn_detection" &&
             result.status === "available" &&
-            result.details &&
-            typeof result.details.vpn_detected === "boolean" &&
-            result.details.flags &&
-            typeof result.details.flags.vpn === "boolean" &&
-            result.details.vpn_detected === result.details.flags.vpn
-        ) {
-            vpnDetectionAvailable = true;
-            vpnDetected = result.details.vpn_detected;
-            vpnDetectionDetails = result.details;
+            providers &&
+            validProvider(providers.layer3_intel) &&
+            validProvider(providers.proxycheck) &&
+            (providers.layer3_intel.available || providers.proxycheck.available)) {
+            const combined = providers.layer3_intel.vpn_detected === true ||
+                providers.proxycheck.vpn_detected === true;
+            if (details.vpn_detected === combined && details.flags?.vpn === combined) {
+                vpnDetectionAvailable = true;
+                vpnDetected = combined;
+                vpnDetectionDetails = details;
+            }
         }
-        if (vpnDetected) {
-            vpnSimulationEnabled = false;
-        }
+
+        if (vpnDetected) vpnSimulationEnabled = false;
         updatePanel();
     }
 
@@ -376,7 +383,13 @@ window.ExposrVPN = (() => {
         getDetectionDetails: () => vpnDetectionDetails,
         getStatusSuffix: () => {
             if (vpnDetected) {
-                return " · VPN connection detected";
+                const providers = vpnDetectionDetails?.providers || {};
+                const names = [];
+                if (providers.proxycheck?.vpn_detected === true) names.push("proxycheck.io");
+                if (providers.layer3_intel?.vpn_detected === true) names.push("Layer3 Intel");
+                return names.length
+                    ? ` · VPN detected by ${names.join(" and ")}`
+                    : " · VPN connection detected";
             }
 
             if (vpnSimulationEnabled) {

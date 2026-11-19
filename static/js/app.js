@@ -650,6 +650,19 @@ function showVpnDetails(shouldOpen = true) {
             details.network_type
         );
 
+        addSummaryItem("VPN service", details.vpn_provider);
+        const providers = details.providers || {};
+        const detectedBy = [
+            providers.proxycheck?.vpn_detected === true ? "proxycheck.io" : null,
+            providers.layer3_intel?.vpn_detected === true ? "Layer3 Intel" : null
+        ].filter(Boolean);
+        addSummaryItem("Detected by", detectedBy.join(", "));
+        const providerDetails = providers.proxycheck?.details || {};
+        addSummaryItem("Reported anonymity", providerDetails.anonymity);
+        addSummaryItem("Provider protocols (not current connection)",
+            Array.isArray(providerDetails.protocols)
+                ? providerDetails.protocols.join(", ") : null);
+
     } else {
         const profile = ispFinding?.details || {};
 
@@ -746,6 +759,26 @@ function showVpnDetails(shouldOpen = true) {
         ].filter(([, value]) =>
             value !== null && value !== undefined && value !== ""
         );
+
+        const providers = details.providers || {};
+        const providerStatuses = [
+            ["proxycheck.io", providers.proxycheck],
+            ["Layer3 Intel", providers.layer3_intel]
+        ];
+        providerStatuses.forEach(([name, result]) => {
+            if (!result) return;
+            metadata.push([name, !result.available
+                ? "Unavailable"
+                : result.vpn_detected ? "VPN indicated" : "No VPN indicator"]);
+        });
+        const providerDetails = providers.proxycheck?.details || {};
+        if (details.vpn_provider) {
+            metadata.push(["VPN service (provider-reported)", details.vpn_provider]);
+        }
+        if (providerDetails.policies?.logging) {
+            metadata.push(["Logging policy (unverified provider metadata)",
+                providerDetails.policies.logging]);
+        }
 
         if (metadata.length > 0) {
             const metadataText = metadata
@@ -1060,7 +1093,7 @@ async function runScan() {
                 typeof result === "object" &&
                 !Array.isArray(result) &&
                 result.id === "vpn_detection" &&
-                result.source === "layer3_intel_open_api" &&
+                ["layer3_intel_open_api", "multi_provider_ip_intelligence"].includes(result.source) &&
                 ["available", "unavailable"].includes(result.status);
 
             if (!validResponse) {

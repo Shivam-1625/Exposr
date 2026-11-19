@@ -1,7 +1,9 @@
 import ipaddress
 import json
+import os
 import time
 from threading import Lock
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 from flask import Flask, jsonify, render_template, request
@@ -79,6 +81,197 @@ def get_isp_information(ip_address):
     except Exception as error:
         app.logger.warning("ISP lookup failed: %s", error)
         return None
+
+
+# proxycheck.io VPN intelligence
+PROXYCHECK_CACHE = {}
+PROXYCHECK_CACHE_TTL = 3600
+PROXYCHECK_CACHE_LOCK = Lock()
+
+# Temporarily suppress requests after a confirmed quota error.
+PROXYCHECK_QUOTA_BLOCKED_UNTIL = 0
+PROXYCHECK_QUOTA_LOCK = Lock()
+
+
+def lookup_proxycheck(ip_address):
+    """Retrieve VPN intelligence from proxycheck.io v2."""
+    global PROXYCHECK_QUOTA_BLOCKED_UNTIL
+
+    try:
+        parsed_ip = ipaddress.ip_address(ip_address)
+
+        if not parsed_ip.is_global:
+            return None
+
+        cache_key = str(parsed_ip)
+        now = time.time()
+
+        with PROXYCHECK_CACHE_LOCK:
+            cached = PROXYCHECK_CACHE.get(cache_key)
+
+            if cached and now - cached["timestamp"] < PROXYCHECK_CACHE_TTL:
+                return cached["data"]
+
+        with PROXYCHECK_QUOTA_LOCK:
+            if now < PROXYCHECK_QUOTA_BLOCKED_UNTIL:
+                return None
+
+        params = {
+            "vpn": "1",
+            "asn": "1"
+        }
+
+        api_key = os.environ.get("PROXYCHECK_API_KEY", "").strip()
+
+        if api_key:
+            params["key"] = api_key
+
+        url = (
+            f"https://proxycheck.io/v2/{cache_key}?"
+            f"{urlencode(params)}"
+        )
+
+        req = Request(
+            url,
+            headers={
+                "Accept": "application/json",
+                "User-Agent": "Exposr/1.0"
+            }
+        )
+
+        try:
+            with urlopen(req, timeout=6) as response:
+                data = json.loads(response.read().decode("utf-8"))
+        except HTTPError as error:
+            if error.code == 429:
+                app.logger.warning(
+                    "proxycheck.io rate limit or quota restriction: HTTP 429"
+                )
+            raise
+
+        if not isinstance(data, dict):
+            raise ValueError("Invalid proxycheck.io response")
+
+        status = data.get("status")
+
+        if status not in ("ok", "warning"):
+            message = str(data.get("message", "Unknown API error"))
+            lower_message = message.lower()
+
+            quota_terms = (
+                "daily limit",
+                "daily allowance",
+                "quota exceeded",
+                "queries exhausted",
+                "out of queries"
+            )
+
+            if any(term in lower_message for term in quota_terms):
+                # Conservative temporary cooldown. This is not
+                # an assumption about the provider's reset time.
+                with PROXYCHECK_QUOTA_LOCK:
+                    PROXYCHECK_QUOTA_BLOCKED_UNTIL = (
+                        time.time() + 3600
+                    )
+
+                app.logger.warning(
+                    "proxycheck.io daily allowance unavailable"
+                )
+            else:
+                app.logger.warning(
+                    "proxycheck.io rejected the lookup: %s",
+                    message[:200]
+                )
+
+            return None
+
+        record = data.get(cache_key)
+
+        if not isinstance(record, dict):
+            raise ValueError("Missing proxycheck.io IP record")
+
+        proxy = record.get("proxy")
+        network_type = record.get("type")
+
+        if proxy not in ("yes", "no"):
+            raise ValueError("Invalid proxy classification")
+
+        # A positive VPN result requires an explicit VPN type,
+        # not merely proxy=yes or a hosting-network classification.
+        vpn_detected = (
+            proxy == "yes" and network_type == "VPN"
+        )
+
+        operator = record.get("operator")
+        if not isinstance(operator, dict):
+            operator = {}
+
+        policies = operator.get("policies")
+        if not isinstance(policies, dict):
+            policies = {}
+
+        protocols = operator.get("protocols")
+        if not isinstance(protocols, list):
+            protocols = []
+
+        result = {
+            "vpn_detected": vpn_detected,
+            "proxy": proxy == "yes",
+            "network_type": network_type,
+            "provider": operator.get("name"),
+            "provider_url": operator.get("url"),
+            "anonymity": operator.get("anonymity"),
+            "protocols": [
+                p for p in protocols if isinstance(p, str)
+            ][:20],
+            "policies": {
+                key: policies.get(key)
+                for key in (
+                    "logging",
+                    "free_access",
+                    "paid_access",
+                    "ad_filtering",
+                    "port_forwarding"
+                )
+            },
+            "network": {
+                "asn": record.get("asn"),
+                "name": record.get("organisation")
+                        or record.get("provider"),
+                "type": network_type
+            },
+            "location": {
+                "city": record.get("city"),
+                "region": record.get("region"),
+                "country": record.get("country")
+            }
+        }
+
+        with PROXYCHECK_CACHE_LOCK:
+            if len(PROXYCHECK_CACHE) >= 500:
+                oldest = min(
+                    PROXYCHECK_CACHE,
+                    key=lambda key: PROXYCHECK_CACHE[key]["timestamp"]
+                )
+                PROXYCHECK_CACHE.pop(oldest, None)
+
+            PROXYCHECK_CACHE[cache_key] = {
+                "timestamp": time.time(),
+                "data": result
+            }
+
+        return result
+
+    except (ValueError, HTTPError, URLError, TimeoutError) as error:
+        app.logger.warning(
+            "proxycheck.io lookup unavailable: %s",
+            error
+        )
+        return None
+    except Exception:
+        app.logger.exception("Unexpected proxycheck.io lookup error")
+        return None
+
 
 # VPN detection cache
 VPN_CACHE = {}
@@ -328,6 +521,112 @@ def get_isp():
 
 @app.route("/api/vpn")
 def get_vpn_detection():
+    ip_address = request.remote_addr
+
+    if not ip_address:
+        return jsonify({
+            "id": "vpn_detection",
+            "source": "layer3_intel_open_api",
+            "status": "unavailable",
+            "value": None,
+            "details": None
+        })
+
+    layer3 = lookup_vpn_intelligence(ip_address)
+    proxycheck = lookup_proxycheck(ip_address)
+
+    if not layer3 and not proxycheck:
+        return jsonify({
+            "id": "vpn_detection",
+            "source": "layer3_intel_open_api",
+            "status": "unavailable",
+            "value": None,
+            "details": None
+        })
+
+    layer3_details = layer3["details"] if layer3 else {}
+
+    layer3_detected = (
+        layer3_details.get("vpn_detected") is True
+    )
+
+    proxycheck_detected = (
+        proxycheck is not None
+        and proxycheck["vpn_detected"] is True
+    )
+
+    vpn_detected = layer3_detected or proxycheck_detected
+
+    classification = (
+        "VPN connection detected"
+        if vpn_detected
+        else "No known VPN indicator detected"
+    )
+
+    # Keep the existing frontend-compatible response structure.
+    flags = dict(layer3_details.get("flags") or {})
+
+    flags["vpn"] = vpn_detected
+
+    details = {
+        **layer3_details,
+        "ip": ip_address,
+        "vpn_detected": vpn_detected,
+        "flags": flags,
+        "network_type": (
+            proxycheck.get("network_type")
+            if proxycheck_detected
+            else layer3_details.get("network_type")
+        ),
+        "network": (
+            proxycheck.get("network")
+            if proxycheck_detected
+            else layer3_details.get("network", {})
+        ),
+        "location": (
+            proxycheck.get("location")
+            if proxycheck_detected
+            else layer3_details.get("location", {})
+        ),
+        "vpn_provider": (
+            proxycheck.get("provider")
+            if proxycheck_detected
+            else None
+        ),
+        "vpn_provider_url": (
+            proxycheck.get("provider_url")
+            if proxycheck_detected
+            else None
+        ),
+        "providers": {
+            "layer3_intel": {
+                "available": layer3 is not None,
+                "vpn_detected": (
+                    layer3_detected if layer3 else None
+                )
+            },
+            "proxycheck": {
+                "available": proxycheck is not None,
+                "vpn_detected": (
+                    proxycheck_detected if proxycheck else None
+                ),
+                "details": proxycheck
+            }
+        }
+    }
+
+    return jsonify({
+        "id": "vpn_detection",
+
+        # Retained temporarily for compatibility with the
+        # existing app.js and vpn.js validation checks.
+        "source": "layer3_intel_open_api",
+
+        "status": "available",
+        "value": classification,
+        "details": details
+    })
+
     ip_address = request.remote_addr
 
     detection = (

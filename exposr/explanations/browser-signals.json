@@ -58,7 +58,8 @@
     "category": "Network Information",
     "short_description": "The network address observed by the server when you connect.",
     "description": "Every connection to a website arrives from an IP address visible to the server or the infrastructure handling the connection. This address can help identify the network or internet service provider used for the connection.",
-    "misuse": "An IP address may be used to estimate a broad geographic area, associate activity across services when combined with other data, or apply network-level restrictions. It does not automatically reveal your exact home address or prove your identity.",     "limitations": "The address may belong to a VPN, proxy, mobile carrier, university, company, or shared network rather than an individual device. In a deployment behind a reverse proxy, Exposr must be configured to identify the visitor's address safely. Local development may show a loopback address instead of your public IP.",
+    "misuse": "An IP address may be used to estimate a broad geographic area, associate activity across services when combined with other data, or apply network-level restrictions. It does not automatically reveal your exact home address or prove your identity.",
+    "limitations": "The address may belong to a VPN, proxy, mobile carrier, university, company, or shared network rather than an individual device. In a deployment behind a reverse proxy, Exposr must be configured to identify the visitor's address safely. Local development may show a loopback address instead of your public IP.",
     "protection": "Use a reputable VPN or privacy relay if you want to mask your network's public IP from the destination website. Remember that this does not hide all browser signals or make you anonymous. Review the privacy policy of the services you use."
   },
   "browser_identity": {
@@ -82,28 +83,32 @@
   "vpn_detection": {
     "title": "VPN Connection Detected",
     "category": "Network privacy",
-    "short_description": "The public IP address is associated with known VPN infrastructure.",
+    "short_description": "One or more IP intelligence providers associate this public IP with known VPN infrastructure.",
     "description": "A Virtual Private Network (VPN) creates an encrypted connection between a device and a VPN server. Internet traffic routed through that server generally appears to originate from the VPN server's public IP address rather than the visitor's original public IP. Exposr uses third-party IP intelligence data to check whether the observed public IP is associated with known VPN infrastructure.",
     "misuse": "VPNs are legitimate privacy tools, but they can also be used to obscure the apparent origin of network traffic. This can make it more difficult for websites and services to identify the underlying network connection.",
-    "limitations": "VPN detection relies on IP intelligence databases that may be incomplete or outdated. A positive result indicates that the observed IP is associated with known VPN infrastructure; it does not identify the VPN application installed on the device or prove that all traffic is routed through the VPN. A negative result does not guarantee that a VPN is absent.",
+    "limitations": "VPN detection relies on IP intelligence databases that may be incomplete or outdated. A positive result indicates that the observed IP is associated with known VPN infrastructure; it does not identify the VPN application installed on the device or prove that all traffic is routed through the VPN. A negative result does not guarantee that a VPN is absent. Exposr may compare multiple providers that disagree; reported VPN service, protocols and policies are third-party metadata, not direct observations of the device or independently verified guarantees.",
     "protection": "Using a reputable VPN can help protect traffic between your device and the VPN server from observation by some network intermediaries. Prefer providers with transparent privacy policies, strong security practices and clear logging policies. Remember that a VPN does not make you completely anonymous or prevent browser fingerprinting.",
     "sections": [
-        {
-            "title": "How does VPN detection work?",
-            "content": "Websites can observe the public IP address from which a connection reaches their servers. IP intelligence providers maintain databases identifying addresses associated with VPN services and other network infrastructure. Exposr checks its observed public IP against this information to identify known VPN endpoints."
-        },
-        {
-            "title": "What does a VPN change?",
-            "content": "A VPN typically routes internet traffic through a remote VPN server. Websites generally see the server's public exit IP instead of the public IP assigned to the visitor's original internet connection. The VPN also creates an encrypted tunnel between the device and the VPN server."
-        },
-        {
-            "title": "What remains visible?",
-            "content": "A VPN does not automatically change the browser's timezone, preferred language, screen resolution, platform, browser characteristics or existing cookies. Websites may still use these signals to recognise or profile visitors."
-        },
-        {
-            "title": "Understanding this result",
-            "content": "This result is based on an IP address classification supplied by an external intelligence provider. It is not a direct inspection of the visitor's device or VPN application. VPN classification can produce false positives or miss newer VPN endpoints."
-        }
+      {
+        "title": "How does VPN detection work?",
+        "content": "Websites can observe the public IP address from which a connection reaches their servers. IP intelligence providers maintain databases identifying addresses associated with VPN services and other network infrastructure. Exposr checks its observed public IP against this information to identify known VPN endpoints."
+      },
+      {
+        "title": "What does a VPN change?",
+        "content": "A VPN typically routes internet traffic through a remote VPN server. Websites generally see the server's public exit IP instead of the public IP assigned to the visitor's original internet connection. The VPN also creates an encrypted tunnel between the device and the VPN server."
+      },
+      {
+        "title": "What remains visible?",
+        "content": "A VPN does not automatically change the browser's timezone, preferred language, screen resolution, platform, browser characteristics or existing cookies. Websites may still use these signals to recognise or profile visitors."
+      },
+      {
+        "title": "Understanding this result",
+        "content": "This result is based on an IP address classification supplied by an external intelligence provider. It is not a direct inspection of the visitor's device or VPN application. VPN classification can produce false positives or miss newer VPN endpoints."
+      },
+      {
+        "title": "Provider identification and disagreements",
+        "content": "Exposr compares IP intelligence from proxycheck.io and Layer3 Intel. A positive classification from either provider is shown with source attribution. Providers may disagree or be unavailable. Identified VPN services and supported protocols are database associations, not proof of the software or protocol currently used. Reported privacy policies are not independently verified."
+      }
     ]
   },
   "vpn_simulation": {
@@ -115,22 +120,22 @@
     "limitations": "This is a visual simulation only. It does not establish an encrypted tunnel, change the visitor's public IP address, route network traffic through another location or provide VPN protection. The displayed IP addresses and network information are illustrative examples.",
     "protection": "For actual network privacy, use a reputable VPN service and understand its encryption, routing, logging and DNS-handling policies. A VPN should be considered one layer of privacy protection rather than a complete anonymity solution.",
     "sections": [
-        {
-            "title": "What does this simulation demonstrate?",
-            "content": "The simulation illustrates how network information presented to a website can differ when traffic exits through a VPN server. You can select different example locations and observe how the displayed IP address and ISP information change."
-        },
-        {
-            "title": "What information is simulated?",
-            "content": "Exposr substitutes the displayed public IP address and associated ISP and network organisation information with values from the selected demonstration profile. These values are examples and do not represent real VPN servers."
-        },
-        {
-            "title": "What remains unchanged?",
-            "content": "Your actual browser timezone, preferred language, screen dimensions, platform, browser information and other collected browser signals remain unchanged during the simulation."
-        },
-        {
-            "title": "Simulation versus a real VPN",
-            "content": "A real VPN changes how network traffic is routed through an encrypted connection. Exposr's simulation only changes selected values displayed in its report. Your actual network connection, public IP address and traffic routing remain untouched."
-        }
+      {
+        "title": "What does this simulation demonstrate?",
+        "content": "The simulation illustrates how network information presented to a website can differ when traffic exits through a VPN server. You can select different example locations and observe how the displayed IP address and ISP information change."
+      },
+      {
+        "title": "What information is simulated?",
+        "content": "Exposr substitutes the displayed public IP address and associated ISP and network organisation information with values from the selected demonstration profile. These values are examples and do not represent real VPN servers."
+      },
+      {
+        "title": "What remains unchanged?",
+        "content": "Your actual browser timezone, preferred language, screen dimensions, platform, browser information and other collected browser signals remain unchanged during the simulation."
+      },
+      {
+        "title": "Simulation versus a real VPN",
+        "content": "A real VPN changes how network traffic is routed through an encrypted connection. Exposr's simulation only changes selected values displayed in its report. Your actual network connection, public IP address and traffic routing remain untouched."
+      }
     ]
   }
 }
