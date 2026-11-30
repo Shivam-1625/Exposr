@@ -3,6 +3,7 @@ import json
 import os
 import time
 from threading import Lock
+from concurrent.futures import ThreadPoolExecutor
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
@@ -12,9 +13,20 @@ from exposr.explanations import load_explanations
 
 app = Flask(__name__)
 
+def _cache_put(cache, key, value, maximum=500):
+    """Caller holds the corresponding cache lock."""
+    now = time.time()
+    if key not in cache and len(cache) >= maximum:
+        oldest = min(cache, key=lambda item: cache[item]["timestamp"])
+        cache.pop(oldest, None)
+    cache[key] = {"timestamp": now, "data": value}
+
+
 # ISP lookup cache
 ISP_CACHE = {}
 ISP_CACHE_TTL = 3600
+ISP_FAILURE_TTL = 45
+ISP_CACHE_MAX = 500
 ISP_CACHE_LOCK = Lock()
 
 
@@ -33,8 +45,11 @@ def get_isp_information(ip_address):
         with ISP_CACHE_LOCK:
             cached = ISP_CACHE.get(cache_key)
 
-            if cached and current_time - cached["timestamp"] < ISP_CACHE_TTL:
-                return cached["data"]
+            if cached:
+                ttl = ISP_CACHE_TTL if cached["data"] is not None else ISP_FAILURE_TTL
+                if current_time - cached["timestamp"] < ttl:
+                    return cached["data"]
+                ISP_CACHE.pop(cache_key, None)
 
         params = urlencode({"ip": cache_key})
         api_url = f"https://ip-info.com/json?{params}"
@@ -71,15 +86,15 @@ def get_isp_information(ip_address):
         }
 
         with ISP_CACHE_LOCK:
-            ISP_CACHE[cache_key] = {
-                "timestamp": current_time,
-                "data": result
-            }
+            _cache_put(ISP_CACHE, cache_key, result, ISP_CACHE_MAX)
 
         return result
 
     except Exception as error:
-        app.logger.warning("ISP lookup failed: %s", error)
+        app.logger.warning("ISP lookup failed: %s", type(error).__name__)
+        if "cache_key" in locals():
+            with ISP_CACHE_LOCK:
+                _cache_put(ISP_CACHE, cache_key, None, ISP_CACHE_MAX)
         return None
 
 
@@ -144,9 +159,9 @@ def lookup_proxycheck(ip_address):
                 data = json.loads(response.read().decode("utf-8"))
         except HTTPError as error:
             if error.code == 429:
-                app.logger.warning(
-                    "proxycheck.io rate limit or quota restriction: HTTP 429"
-                )
+                with PROXYCHECK_QUOTA_LOCK:
+                    PROXYCHECK_QUOTA_BLOCKED_UNTIL = time.time() + 3600
+                app.logger.warning("proxycheck.io rate limit: HTTP 429; cooldown active")
             raise
 
         if not isinstance(data, dict):
@@ -451,7 +466,27 @@ def lookup_vpn_intelligence(ip_address):
         )
         return None
 
-app.wsgi_app = ProxyFix(app.wsgi_app, x_for=3)
+def parse_trusted_proxy_count(raw):
+    """Fail closed when the trusted reverse-proxy count is invalid."""
+    if raw is None or (isinstance(raw, str) and not raw.strip()):
+        return 0
+    if not isinstance(raw, str) or not raw.strip().isdigit():
+        raise RuntimeError("TRUSTED_PROXY_COUNT must be an integer from 0 to 5")
+    count = int(raw.strip())
+    if count > 5:
+        raise RuntimeError("TRUSTED_PROXY_COUNT must be an integer from 0 to 5")
+    return count
+
+
+def apply_proxy_trust(flask_app, trusted):
+    if type(trusted) is not int or not 0 <= trusted <= 5:
+        raise RuntimeError("Invalid trusted proxy count")
+    if trusted:
+        flask_app.wsgi_app = ProxyFix(flask_app.wsgi_app, x_for=trusted)
+    return flask_app
+
+
+apply_proxy_trust(app, parse_trusted_proxy_count(os.environ.get("TRUSTED_PROXY_COUNT")))
 
 @app.after_request
 def add_security_headers(response):
@@ -459,7 +494,7 @@ def add_security_headers(response):
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Permissions-Policy"] = (
-        "camera=(), microphone=(), geolocation=()"
+    "camera=(self), microphone=(self), geolocation=(self)"
     )
     response.headers["Content-Security-Policy"] = (
     "default-src 'self'; "
@@ -472,6 +507,10 @@ def add_security_headers(response):
     "frame-ancestors 'none'; "
     "form-action 'self'"
     )
+    if request.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store, private"
+    if request.is_secure and os.environ.get("ENABLE_HSTS") == "1":
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"
     return response
 
 @app.route("/")
@@ -532,8 +571,12 @@ def get_vpn_detection():
             "details": None
         })
 
-    layer3 = lookup_vpn_intelligence(ip_address)
-    proxycheck = lookup_proxycheck(ip_address)
+    # Network-bound lookups run concurrently; neither provider is trusted blindly.
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        layer3_future = executor.submit(lookup_vpn_intelligence, ip_address)
+        proxycheck_future = executor.submit(lookup_proxycheck, ip_address)
+        layer3 = layer3_future.result()
+        proxycheck = proxycheck_future.result()
 
     if not layer3 and not proxycheck:
         return jsonify({
@@ -625,30 +668,6 @@ def get_vpn_detection():
         "status": "available",
         "value": classification,
         "details": details
-    })
-
-    ip_address = request.remote_addr
-
-    detection = (
-        lookup_vpn_intelligence(ip_address)
-        if ip_address
-        else None
-    )
-
-    return jsonify({
-        "id": "vpn_detection",
-        "source": "layer3_intel_open_api",
-        "status": "available" if detection else "unavailable",
-        "value": (
-            detection["classification"]
-            if detection
-            else None
-        ),
-        "details": (
-            detection["details"]
-            if detection
-            else None
-        )
     })
 
 @app.route("/api/headers")

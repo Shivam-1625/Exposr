@@ -137,5 +137,527 @@
         "content": "A real VPN changes how network traffic is routed through an encrypted connection. Exposr's simulation only changes selected values displayed in its report. Your actual network connection, public IP address and traffic routing remain untouched."
       }
     ]
+  },
+  "hardware_cpu_cores": {
+    "title": "Reported logical processors",
+    "category": "Hardware intelligence",
+    "short_description": "A browser-reported concurrency hint, which may be reduced for privacy.",
+    "description": "A browser-reported concurrency hint, which may be reduced for privacy. Exposr reads this value automatically when the page loads. It does not require a browser permission prompt.",
+    "misuse": "Combined with other browser attributes, this signal may contribute to device profiling or fingerprinting.",
+    "limitations": "Availability and accuracy depend on browser, device, and privacy settings. An unavailable value does not prove the capability is absent. The result does not uniquely identify a person or device.",
+    "protection": "Keep your browser updated and review its privacy and anti-fingerprinting settings. No single setting guarantees anonymity."
+  },
+  "hardware_memory": {
+    "title": "Approximate device memory",
+    "category": "Hardware intelligence",
+    "short_description": "A coarse memory category; not an exact measurement of installed RAM.",
+    "description": "A coarse memory category; not an exact measurement of installed RAM. Exposr reads this value automatically when the page loads. It does not require a browser permission prompt.",
+    "misuse": "Combined with other browser attributes, this signal may contribute to device profiling or fingerprinting.",
+    "limitations": "Availability and accuracy depend on browser, device, and privacy settings. An unavailable value does not prove the capability is absent. The result does not uniquely identify a person or device.",
+    "protection": "Keep your browser updated and review its privacy and anti-fingerprinting settings. No single setting guarantees anonymity."
+  },
+  "hardware_available_screen": {
+    "title": "Available display area",
+    "category": "Display and input",
+    "short_description": "Screen area reported as available after system interface elements.",
+    "description": "Screen area reported as available after system interface elements. Exposr reads this value automatically when the page loads. It does not require a browser permission prompt.",
+    "misuse": "Combined with other browser attributes, this signal may contribute to device profiling or fingerprinting.",
+    "limitations": "Availability and accuracy depend on browser, device, and privacy settings. An unavailable value does not prove the capability is absent. The result does not uniquely identify a person or device.",
+    "protection": "Keep your browser updated and review its privacy and anti-fingerprinting settings. No single setting guarantees anonymity."
+  },
+  "hardware_color_depth": {
+    "title": "Display color depth",
+    "category": "Display and input",
+    "short_description": "Reported color depth of the display environment.",
+    "description": "Reported color depth of the display environment. Exposr reads this value automatically when the page loads. It does not require a browser permission prompt.",
+    "misuse": "Combined with other browser attributes, this signal may contribute to device profiling or fingerprinting.",
+    "limitations": "Availability and accuracy depend on browser, device, and privacy settings. An unavailable value does not prove the capability is absent. The result does not uniquely identify a person or device.",
+    "protection": "Keep your browser updated and review its privacy and anti-fingerprinting settings. No single setting guarantees anonymity."
+  },
+  "hardware_orientation": {
+    "title": "Display orientation",
+    "category": "Display and input",
+    "short_description": "The current screen orientation reported by the browser.",
+    "description": "The current screen orientation reported by the browser. Exposr reads this value automatically when the page loads. It does not require a browser permission prompt.",
+    "misuse": "Combined with other browser attributes, this signal may contribute to device profiling or fingerprinting.",
+    "limitations": "Availability and accuracy depend on browser, device, and privacy settings. An unavailable value does not prove the capability is absent. The result does not uniquely identify a person or device.",
+    "protection": "Keep your browser updated and review its privacy and anti-fingerprinting settings. No single setting guarantees anonymity."
+  },
+  "hardware_touch_points": {
+    "title": "Maximum touch points",
+    "category": "Display and input",
+    "short_description": "Maximum simultaneous touch contacts reported by the browser.",
+    "description": "Maximum simultaneous touch contacts reported by the browser. Exposr reads this value automatically when the page loads. It does not require a browser permission prompt.",
+    "misuse": "Combined with other browser attributes, this signal may contribute to device profiling or fingerprinting.",
+    "limitations": "Availability and accuracy depend on browser, device, and privacy settings. An unavailable value does not prove the capability is absent. The result does not uniquely identify a person or device.",
+    "protection": "Keep your browser updated and review its privacy and anti-fingerprinting settings. No single setting guarantees anonymity."
+  },
+  "hardware_pointer": {
+    "title": "Primary pointer precision",
+    "category": "Display and input",
+    "short_description": "Whether the primary pointing device is coarse or fine.",
+    "description": "Whether the primary pointing device is coarse or fine. Exposr reads this value automatically when the page loads. It does not require a browser permission prompt.",
+    "misuse": "Combined with other browser attributes, this signal may contribute to device profiling or fingerprinting.",
+    "limitations": "Availability and accuracy depend on browser, device, and privacy settings. An unavailable value does not prove the capability is absent. The result does not uniquely identify a person or device.",
+    "protection": "Keep your browser updated and review its privacy and anti-fingerprinting settings. No single setting guarantees anonymity."
+  },
+  "hardware_hover": {
+    "title": "Hover capability",
+    "category": "Display and input",
+    "short_description": "Whether the primary pointing device supports hovering.",
+    "description": "Whether the primary pointing device supports hovering. Exposr reads this value automatically when the page loads. It does not require a browser permission prompt.",
+    "misuse": "Combined with other browser attributes, this signal may contribute to device profiling or fingerprinting.",
+    "limitations": "Availability and accuracy depend on browser, device, and privacy settings. An unavailable value does not prove the capability is absent. The result does not uniquely identify a person or device.",
+    "protection": "Keep your browser updated and review its privacy and anti-fingerprinting settings. No single setting guarantees anonymity."
+  },
+  "hardware_color_gamut": {
+    "title": "Reported color gamut",
+    "category": "Display and input",
+    "short_description": "The widest supported color gamut detected with CSS media queries.",
+    "description": "The widest supported color gamut detected with CSS media queries. Exposr reads this value automatically when the page loads. It does not require a browser permission prompt.",
+    "misuse": "Combined with other browser attributes, this signal may contribute to device profiling or fingerprinting.",
+    "limitations": "Availability and accuracy depend on browser, device, and privacy settings. An unavailable value does not prove the capability is absent. The result does not uniquely identify a person or device.",
+    "protection": "Keep your browser updated and review its privacy and anti-fingerprinting settings. No single setting guarantees anonymity."
+  },
+  "hardware_connection_type": {
+    "title": "Estimated connection class",
+    "category": "Hardware intelligence",
+    "short_description": "A browser estimate of connection quality, not a measurement of physical network type.",
+    "description": "A browser estimate of connection quality, not a measurement of physical network type. Exposr reads this value automatically when the page loads. It does not require a browser permission prompt.",
+    "misuse": "Combined with other browser attributes, this signal may contribute to device profiling or fingerprinting.",
+    "limitations": "Availability and accuracy depend on browser, device, and privacy settings. An unavailable value does not prove the capability is absent. The result does not uniquely identify a person or device.",
+    "protection": "Keep your browser updated and review its privacy and anti-fingerprinting settings. No single setting guarantees anonymity."
+  },
+  "hardware_downlink": {
+    "title": "Estimated downlink",
+    "category": "Hardware intelligence",
+    "short_description": "A rounded browser estimate of effective download speed.",
+    "description": "A rounded browser estimate of effective download speed. Exposr reads this value automatically when the page loads. It does not require a browser permission prompt.",
+    "misuse": "Combined with other browser attributes, this signal may contribute to device profiling or fingerprinting.",
+    "limitations": "Availability and accuracy depend on browser, device, and privacy settings. An unavailable value does not prove the capability is absent. The result does not uniquely identify a person or device.",
+    "protection": "Keep your browser updated and review its privacy and anti-fingerprinting settings. No single setting guarantees anonymity."
+  },
+  "hardware_rtt": {
+    "title": "Estimated network latency",
+    "category": "Hardware intelligence",
+    "short_description": "A rounded browser estimate of network round-trip time.",
+    "description": "A rounded browser estimate of network round-trip time. Exposr reads this value automatically when the page loads. It does not require a browser permission prompt.",
+    "misuse": "Combined with other browser attributes, this signal may contribute to device profiling or fingerprinting.",
+    "limitations": "Availability and accuracy depend on browser, device, and privacy settings. An unavailable value does not prove the capability is absent. The result does not uniquely identify a person or device.",
+    "protection": "Keep your browser updated and review its privacy and anti-fingerprinting settings. No single setting guarantees anonymity."
+  },
+  "hardware_save_data": {
+    "title": "Data saver preference",
+    "category": "Hardware intelligence",
+    "short_description": "Whether the browser reports a data-saving preference.",
+    "description": "Whether the browser reports a data-saving preference. Exposr reads this value automatically when the page loads. It does not require a browser permission prompt.",
+    "misuse": "Combined with other browser attributes, this signal may contribute to device profiling or fingerprinting.",
+    "limitations": "Availability and accuracy depend on browser, device, and privacy settings. An unavailable value does not prove the capability is absent. The result does not uniquely identify a person or device.",
+    "protection": "Keep your browser updated and review its privacy and anti-fingerprinting settings. No single setting guarantees anonymity."
+  },
+  "hardware_webgl_vendor": {
+    "title": "WebGL vendor",
+    "category": "Hardware intelligence",
+    "short_description": "Graphics implementation vendor reported by a lightweight WebGL context.",
+    "description": "Graphics implementation vendor reported by a lightweight WebGL context. Exposr reads this value automatically when the page loads. This requires creating a graphics context but does not request a browser permission.",
+    "misuse": "Combined with other browser attributes, this signal may contribute to device profiling or fingerprinting.",
+    "limitations": "Availability and accuracy depend on browser, device, and privacy settings. An unavailable value does not prove the capability is absent. The result does not uniquely identify a person or device.",
+    "protection": "Keep your browser updated and review its privacy and anti-fingerprinting settings. No single setting guarantees anonymity."
+  },
+  "hardware_webgl_renderer": {
+    "title": "WebGL renderer",
+    "category": "Hardware intelligence",
+    "short_description": "Graphics renderer label reported by a lightweight WebGL context; not necessarily the physical GPU.",
+    "description": "Graphics renderer label reported by a lightweight WebGL context; not necessarily the physical GPU. Exposr reads this value automatically when the page loads. This requires creating a graphics context but does not request a browser permission.",
+    "misuse": "Combined with other browser attributes, this signal may contribute to device profiling or fingerprinting.",
+    "limitations": "Availability and accuracy depend on browser, device, and privacy settings. An unavailable value does not prove the capability is absent. The result does not uniquely identify a person or device.",
+    "protection": "Keep your browser updated and review its privacy and anti-fingerprinting settings. No single setting guarantees anonymity."
+  },
+  "hardware_battery_level": {
+    "title": "Battery level",
+    "category": "Hardware intelligence",
+    "short_description": "Battery percentage reported by the Battery Status API when available.",
+    "description": "Battery percentage reported by the Battery Status API when available. Exposr reads this value automatically when the page loads. It does not require a browser permission prompt.",
+    "misuse": "Combined with other browser attributes, this signal may contribute to device profiling or fingerprinting.",
+    "limitations": "Availability and accuracy depend on browser, device, and privacy settings. An unavailable value does not prove the capability is absent. The result does not uniquely identify a person or device.",
+    "protection": "Keep your browser updated and review its privacy and anti-fingerprinting settings. No single setting guarantees anonymity."
+  },
+  "hardware_charging": {
+    "title": "Charging status",
+    "category": "Hardware intelligence",
+    "short_description": "Whether the Battery Status API reports charging.",
+    "description": "Whether the Battery Status API reports charging. Exposr reads this value automatically when the page loads. It does not require a browser permission prompt.",
+    "misuse": "Combined with other browser attributes, this signal may contribute to device profiling or fingerprinting.",
+    "limitations": "Availability and accuracy depend on browser, device, and privacy settings. An unavailable value does not prove the capability is absent. The result does not uniquely identify a person or device.",
+    "protection": "Keep your browser updated and review its privacy and anti-fingerprinting settings. No single setting guarantees anonymity."
+  },
+  "hardware_charge_time": {
+    "title": "Estimated charging time",
+    "category": "Hardware intelligence",
+    "short_description": "Browser-reported estimated time to full charge, when finite.",
+    "description": "Browser-reported estimated time to full charge, when finite. Exposr reads this value automatically when the page loads. It does not require a browser permission prompt.",
+    "misuse": "Combined with other browser attributes, this signal may contribute to device profiling or fingerprinting.",
+    "limitations": "Availability and accuracy depend on browser, device, and privacy settings. An unavailable value does not prove the capability is absent. The result does not uniquely identify a person or device.",
+    "protection": "Keep your browser updated and review its privacy and anti-fingerprinting settings. No single setting guarantees anonymity."
+  },
+  "hardware_discharge_time": {
+    "title": "Estimated discharging time",
+    "category": "Hardware intelligence",
+    "short_description": "Browser-reported estimated time to discharge, when finite.",
+    "description": "Browser-reported estimated time to discharge, when finite. Exposr reads this value automatically when the page loads. It does not require a browser permission prompt.",
+    "misuse": "Combined with other browser attributes, this signal may contribute to device profiling or fingerprinting.",
+    "limitations": "Availability and accuracy depend on browser, device, and privacy settings. An unavailable value does not prove the capability is absent. The result does not uniquely identify a person or device.",
+    "protection": "Keep your browser updated and review its privacy and anti-fingerprinting settings. No single setting guarantees anonymity."
+  },
+  "hardware_webgl_debug_vendor": {
+    "title": "WebGL unmasked vendor",
+    "category": "Hardware intelligence",
+    "short_description": "May reveal a more specific graphics vendor when browser permits.",
+    "description": "May reveal a more specific graphics vendor when browser permits.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "May reveal a more specific graphics vendor when browser permits. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "hardware_webgl_debug_renderer": {
+    "title": "WebGL unmasked renderer",
+    "category": "Hardware intelligence",
+    "short_description": "May reveal GPU details when browser permits; may be masked.",
+    "description": "May reveal GPU details when browser permits; may be masked.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "May reveal GPU details when browser permits; may be masked. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "hardware_webgl_version": {
+    "title": "WebGL version",
+    "category": "Hardware intelligence",
+    "short_description": "Reports the graphics API implementation, not exact hardware.",
+    "description": "Reports the graphics API implementation, not exact hardware.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Reports the graphics API implementation, not exact hardware. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "hardware_webgl_max_texture": {
+    "title": "Maximum WebGL texture size",
+    "category": "Hardware intelligence",
+    "short_description": "Capability limit of the current WebGL implementation.",
+    "description": "Capability limit of the current WebGL implementation.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Capability limit of the current WebGL implementation. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "hardware_webgl_extensions": {
+    "title": "WebGL extension count",
+    "category": "Hardware intelligence",
+    "short_description": "Number of reported supported WebGL extensions.",
+    "description": "Number of reported supported WebGL extensions.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Number of reported supported WebGL extensions. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "hardware_wasm": {
+    "title": "WebAssembly support",
+    "category": "Hardware intelligence",
+    "short_description": "Indicates browser runtime capability, not CPU model.",
+    "description": "Indicates browser runtime capability, not CPU model.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Indicates browser runtime capability, not CPU model. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "hardware_wasm_simd": {
+    "title": "WebAssembly SIMD support",
+    "category": "Hardware intelligence",
+    "short_description": "Indicates SIMD feature support in the browser runtime.",
+    "description": "Indicates SIMD feature support in the browser runtime.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Indicates SIMD feature support in the browser runtime. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "hardware_heap_limit": {
+    "title": "JavaScript heap size limit",
+    "category": "Hardware intelligence",
+    "short_description": "Browser runtime heap limit, not total installed RAM.",
+    "description": "Browser runtime heap limit, not total installed RAM.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Browser runtime heap limit, not total installed RAM. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "hardware_heap_used": {
+    "title": "JavaScript heap used",
+    "category": "Hardware intelligence",
+    "short_description": "Approximate JS heap use for the current page; may vary.",
+    "description": "Approximate JS heap use for the current page; may vary.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Approximate JS heap use for the current page; may vary. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "hardware_storage_quota": {
+    "title": "Estimated origin storage quota",
+    "category": "Hardware intelligence",
+    "short_description": "Origin quota estimate is not free disk space.",
+    "description": "Origin quota estimate is not free disk space.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Origin quota estimate is not free disk space. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "hardware_storage_usage": {
+    "title": "Estimated origin storage usage",
+    "category": "Hardware intelligence",
+    "short_description": "Browser-managed origin storage estimate, not whole-device usage.",
+    "description": "Browser-managed origin storage estimate, not whole-device usage.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Browser-managed origin storage estimate, not whole-device usage. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "hardware_storage_persisted": {
+    "title": "Persistent origin storage",
+    "category": "Hardware intelligence",
+    "short_description": "Whether this origin has persistent storage status.",
+    "description": "Whether this origin has persistent storage status.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Whether this origin has persistent storage status. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "hardware_any_pointer": {
+    "title": "Any fine pointer available",
+    "category": "Display and input",
+    "short_description": "Whether any input supports a fine pointer.",
+    "description": "Whether any input supports a fine pointer.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Whether any input supports a fine pointer. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "hardware_any_hover": {
+    "title": "Any hover-capable input",
+    "category": "Display and input",
+    "short_description": "Whether any input supports hover.",
+    "description": "Whether any input supports hover.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Whether any input supports hover. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "hardware_hdr": {
+    "title": "HDR dynamic range",
+    "category": "Display and input",
+    "short_description": "Whether browser reports high dynamic range support.",
+    "description": "Whether browser reports high dynamic range support.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Whether browser reports high dynamic range support. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "hardware_reduced_motion": {
+    "title": "Reduced motion preference",
+    "category": "Display and input",
+    "short_description": "User/browser accessibility preference.",
+    "description": "User/browser accessibility preference.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "User/browser accessibility preference. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "hardware_contrast": {
+    "title": "Contrast preference",
+    "category": "Display and input",
+    "short_description": "Browser-reported contrast preference.",
+    "description": "Browser-reported contrast preference.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Browser-reported contrast preference. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "hardware_online": {
+    "title": "Browser online status",
+    "category": "Connection capabilities",
+    "short_description": "Connectivity hint, not proof that the internet is reachable.",
+    "description": "Connectivity hint, not proof that the internet is reachable.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Connectivity hint, not proof that the internet is reachable. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "protected_cpu_model": {
+    "title": "Exact CPU model",
+    "category": "Protected hardware and network details",
+    "short_description": "No standard permissionless browser API exposes the exact CPU model.",
+    "description": "No standard permissionless browser API exposes the exact CPU model.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "No standard permissionless browser API exposes the exact CPU model. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "protected_cpu_temperature": {
+    "title": "CPU temperature",
+    "category": "Protected hardware and network details",
+    "short_description": "Not available to ordinary webpage JavaScript.",
+    "description": "Not available to ordinary webpage JavaScript.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Not available to ordinary webpage JavaScript. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "protected_ram_modules": {
+    "title": "Physical RAM module details",
+    "category": "Protected hardware and network details",
+    "short_description": "Not exposed by standard web APIs.",
+    "description": "Not exposed by standard web APIs.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Not exposed by standard web APIs. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "protected_motherboard_serial": {
+    "title": "Motherboard serial number",
+    "category": "Protected hardware and network details",
+    "short_description": "Not exposed by standard web APIs.",
+    "description": "Not exposed by standard web APIs.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Not exposed by standard web APIs. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "protected_disk_serial": {
+    "title": "Disk serial number",
+    "category": "Protected hardware and network details",
+    "short_description": "Not exposed by standard web APIs.",
+    "description": "Not exposed by standard web APIs.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Not exposed by standard web APIs. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "protected_battery_health": {
+    "title": "Battery health and cycle count",
+    "category": "Protected hardware and network details",
+    "short_description": "Not exposed by the standard Battery Status API.",
+    "description": "Not exposed by the standard Battery Status API.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Not exposed by the standard Battery Status API. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "protected_wifi_ssid": {
+    "title": "Wi-Fi network name (SSID)",
+    "category": "Protected hardware and network details",
+    "short_description": "Not exposed to ordinary webpages by standard browser APIs.",
+    "description": "Not exposed to ordinary webpages by standard browser APIs.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Not exposed to ordinary webpages by standard browser APIs. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "protected_wifi_frequency": {
+    "title": "Wi-Fi band and link speed",
+    "category": "Protected hardware and network details",
+    "short_description": "Not exposed by standard browser APIs.",
+    "description": "Not exposed by standard browser APIs.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Not exposed by standard browser APIs. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "protected_wifi_signal": {
+    "title": "Wi-Fi signal strength",
+    "category": "Protected hardware and network details",
+    "short_description": "Not exposed by standard browser APIs.",
+    "description": "Not exposed by standard browser APIs.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Not exposed by standard browser APIs. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "protected_wifi_security": {
+    "title": "Wi-Fi security protocol",
+    "category": "Protected hardware and network details",
+    "short_description": "Not exposed by standard browser APIs.",
+    "description": "Not exposed by standard browser APIs.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Not exposed by standard browser APIs. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "protected_mac": {
+    "title": "Network adapter MAC address",
+    "category": "Protected hardware and network details",
+    "short_description": "Not exposed by standard browser APIs.",
+    "description": "Not exposed by standard browser APIs.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Not exposed by standard browser APIs. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "protected_gateway": {
+    "title": "Local gateway and subnet",
+    "category": "Protected hardware and network details",
+    "short_description": "Not directly available through standard browser APIs.",
+    "description": "Not directly available through standard browser APIs.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Not directly available through standard browser APIs. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "protected_dns": {
+    "title": "Configured DNS server addresses",
+    "category": "Protected hardware and network details",
+    "short_description": "Not directly available through standard browser APIs.",
+    "description": "Not directly available through standard browser APIs.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Not directly available through standard browser APIs. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "protected_camera": {
+    "title": "Camera device access",
+    "category": "Protected hardware and network details",
+    "short_description": "Camera capture requires user permission.",
+    "description": "Camera capture requires user permission.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Camera capture requires user permission. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "protected_microphone": {
+    "title": "Microphone device access",
+    "category": "Protected hardware and network details",
+    "short_description": "Microphone capture requires user permission.",
+    "description": "Microphone capture requires user permission.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Microphone capture requires user permission. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "protected_usb": {
+    "title": "USB device details",
+    "category": "Protected hardware and network details",
+    "short_description": "WebUSB access generally requires user activation and device selection.",
+    "description": "WebUSB access generally requires user activation and device selection.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "WebUSB access generally requires user activation and device selection. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "protected_bluetooth": {
+    "title": "Bluetooth device details",
+    "category": "Protected hardware and network details",
+    "short_description": "Web Bluetooth requires user interaction and permission.",
+    "description": "Web Bluetooth requires user interaction and permission.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Web Bluetooth requires user interaction and permission. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "protected_hid": {
+    "title": "HID device details",
+    "category": "Protected hardware and network details",
+    "short_description": "WebHID requires user interaction and device selection.",
+    "description": "WebHID requires user interaction and device selection.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "WebHID requires user interaction and device selection. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "protected_serial": {
+    "title": "Serial device details",
+    "category": "Protected hardware and network details",
+    "short_description": "Web Serial requires user interaction and device selection.",
+    "description": "Web Serial requires user interaction and device selection.",
+    "misuse": "Combined with other exposed characteristics, this information may contribute to profiling when available.",
+    "limitations": "Web Serial requires user interaction and device selection. Availability and accuracy vary by browser and device.",
+    "protection": "Browser privacy controls may reduce exposure. A missing result does not imply the hardware is absent."
+  },
+  "permission_geolocation": {
+    "title": "Precise location access",
+    "category": "Permission-based capabilities",
+    "short_description": "A website can request your device location, but the browser normally asks for permission first.",
+    "description": "A website can request your device location, but the browser normally asks for permission first.",
+    "misuse": "Granted access can reveal additional information or enable unwanted notifications, depending on the capability.",
+    "limitations": "Availability and precision vary by browser and operating system. Permission does not imply ongoing use.",
+    "protection": "Review and revoke site permissions in your browser settings when no longer needed."
+  },
+  "permission_notifications": {
+    "title": "Notification permission",
+    "category": "Permission-based capabilities",
+    "short_description": "A website can request permission to display notifications; this does not grant camera, microphone, or location access.",
+    "description": "A website can request permission to display notifications; this does not grant camera, microphone, or location access.",
+    "misuse": "Granted access can reveal additional information or enable unwanted notifications, depending on the capability.",
+    "limitations": "Availability and precision vary by browser and operating system. Permission does not imply ongoing use.",
+    "protection": "Review and revoke site permissions in your browser settings when no longer needed."
   }
 }

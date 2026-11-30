@@ -22,10 +22,17 @@
         src="{{ url_for('static', filename='js/detectors.js') }}"
         defer
     ></script>
+    <script src="{{ url_for('static', filename='js/hardware-registry.js') }}" defer></script>
+    <script
+        src="{{ url_for('static', filename='js/hardware.js') }}"
+        defer
+    ></script>
     <script
         src="{{ url_for('static', filename='js/vpn.js') }}"
         defer
     ></script>
+    <script src="{{ url_for('static', filename='js/permissions.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/permission-tests.js') }}" defer></script>
     <script
         src="{{ url_for('static', filename='js/app.js') }}"
         defer
@@ -40,7 +47,36 @@
                 <span>exposr</span>
             </a>
 
-            <span class="header-label">Privacy Education</span>
+            <div class="header-tools">
+                <span class="header-label">Privacy Education</span>
+                <div id="permission-monitor" class="permission-monitor" role="group" aria-label="Browser permission status">
+                    <button type="button" class="permission-icon" data-permission-name="camera" data-permission-state="unknown"  aria-label="Camera: unknown" title="Camera: unknown"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7l-1.5-2h-5L6 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="permission-icon-status" aria-hidden="true">?</span></button>
+                    <button type="button" class="permission-icon" data-permission-name="microphone" data-permission-state="unknown"  aria-label="Microphone: unknown" title="Microphone: unknown"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg><span class="permission-icon-status" aria-hidden="true">?</span></button>
+                    <button type="button" class="permission-icon" data-permission-name="geolocation" data-permission-state="unknown"  aria-label="Location: unknown" title="Location: unknown"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="permission-icon-status" aria-hidden="true">?</span></button>
+                    <button type="button" class="permission-icon" data-permission-name="notifications" data-permission-state="unknown"  aria-label="Notifications: unknown" title="Notifications: unknown"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 10h18c0-2-3-3-3-10zM10 21h4"/></svg><span class="permission-icon-status" aria-hidden="true">?</span></button>
+                </div>
+                <div id="permission-popover" class="permission-popover" role="dialog" aria-label="Website permission controls" hidden>
+                    <div class="permission-popover-heading">
+                        <strong id="permission-popover-title">Website permission</strong>
+                        <button type="button" id="permission-popover-close" aria-label="Close permission controls">&times;</button>
+                    </div>
+                    <p id="permission-popover-status" class="permission-state" role="status" aria-live="polite"></p>
+                    <button type="button" id="permission-popover-request" class="permission-action">Request access</button>
+                    <p id="permission-popover-description" class="permission-disclaimer">Access is requested only after your action. Exposr does not record or upload captured media.</p>
+                    <div class="permission-popover-footer">
+                        <button type="button" id="permission-guide-toggle" class="permission-text-action" aria-expanded="false" aria-controls="permission-guide">How to manage permissions</button>
+                        <button type="button" id="permission-popover-clear" class="permission-text-action">Clear results</button>
+                    </div>
+                    <div id="permission-guide" class="permission-guide" hidden>
+                        <div class="permission-guide-heading">
+                            <strong>Manage browser access</strong>
+                            <button type="button" id="permission-guide-close" aria-label="Close permission guide">&times;</button>
+                        </div>
+                        <ol id="permission-guide-steps"></ol>
+                        <p class="permission-guide-note">Clearing results does not revoke browser permissions. Your browser controls access.</p>
+                    </div>
+                </div>
+            </div>
         </div>
     </header>
 
@@ -228,6 +264,9 @@
                             </span>
                         </div>
 
+                        <div id="highlights-grid" class="highlights-grid" aria-label="Three key discoveries"></div>
+                        <p class="exposure-intro">These observations were collected automatically. No browser permissions were requested. Some values come from third-party IP intelligence, and active capability checks are labeled in their explanations.</p>
+                        <h4 class="explorer-heading">Explore all observations</h4>
                         <div
                             id="findings-grid"
                             class="findings-grid"

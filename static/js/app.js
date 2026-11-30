@@ -6,6 +6,7 @@ const reportLayout = document.getElementById("report-layout");
 const reportEmpty = document.getElementById("report-empty");
 const findingsGrid = document.getElementById("findings-grid");
 const findingsCount = document.getElementById("findings-count");
+const highlightsGrid = document.getElementById("highlights-grid");
 
 const detailSidebar = document.getElementById("detail-sidebar");
 const closeSidebarButton = document.getElementById("close-sidebar");
@@ -26,6 +27,66 @@ let explanations = null;
 let findings = [];
 let selectedFindingId = null;
 let actualFindings = [];
+const pendingPermissionRequests = new Set();
+const permissionFeedback = new Map();
+const permissionBaseFindings = new Map();
+
+const permissionFindingNames = {
+    protected_camera: "camera",
+    protected_microphone: "microphone",
+    permission_geolocation: "geolocation",
+    permission_notifications: "notifications"
+};
+
+
+function applyPermissionResults() {
+    const overrides = new Map(window.ExposrPermissionTests?.getFindings().map(item => [item.id,item]) || []);
+    for (const id of Object.keys(permissionFindingNames)) {
+        const index = actualFindings.findIndex(item => item.id === id);
+        if (index < 0 && !overrides.has(id)) continue;
+        const replacement = overrides.get(id) || permissionBaseFindings.get(id);
+        if (replacement && index >= 0) actualFindings[index] = {...replacement};
+        else if (replacement) actualFindings.push({...replacement});
+        else if (index >= 0) actualFindings.splice(index, 1);
+    }
+    if (actualFindings.length) refreshDisplayedFindings();
+}
+
+window.ExposrPermissionTests?.setOnChange(applyPermissionResults);
+async function requestFindingPermission(findingId) {
+    const name = permissionFindingNames[findingId];
+    if (!name || pendingPermissionRequests.has(findingId)) return;
+    if (!window.ExposrPermissionTests?.request) return;
+
+    pendingPermissionRequests.add(findingId);
+    permissionFeedback.set(findingId, "Waiting for browser permission…");
+    renderFindings();
+    try {
+        const result = await window.ExposrPermissionTests.request(name);
+        permissionFeedback.delete(findingId);
+    } 
+    catch (error) {
+    const cancelled =
+        error?.name === "NotFoundError" ||
+        error?.name === "AbortError";
+
+    const denied =
+        error?.name === "NotAllowedError" ||
+        error?.name === "SecurityError" ||
+        error?.code === 1;
+
+    const message = denied
+        ? "Access denied. Change this permission in your browser's site settings."
+        : cancelled
+            ? "Permission request cancelled or dismissed."
+            : `Access not obtained: ${error?.message || "Request failed"}`;
+
+    permissionFeedback.set(findingId, message);
+    }finally {
+        pendingPermissionRequests.delete(findingId);
+        renderFindings();
+    }
+}
 
 const detailValueLabel = document.getElementById(
     "detail-value-label"
@@ -242,7 +303,7 @@ function refreshDisplayedFindings() {
 
         if (selectedFinding) {
             const selectedCard = Array.from(
-                findingsGrid.querySelectorAll(".finding-card")
+                reportLayout.querySelectorAll("[data-finding-id]")
             ).find(
                 (card) => card.dataset.findingId === selectedFindingId
             );
@@ -281,7 +342,7 @@ function renderFindingCard(finding) {
     top.appendChild(category);
 
     // Apply simulated card styling and watermark.
-    if (finding.simulated || (ExposrVPN.isVpnDetected() && ["ip_address", "isp_information"].includes(finding.id))) {
+    if (finding.simulated) {
         card.classList.add("is-simulated");
 
         const svgNamespace = "http://www.w3.org/2000/svg";
@@ -359,20 +420,144 @@ function renderFindingCard(finding) {
 
 /* Render all findings into the grid. */
 
-function renderFindings() {
-    findingsGrid.replaceChildren();
+const GROUPS = [
+    ["Network intelligence", ["ip_address", "isp_information"]],
+    ["Browser and environment", ["browser_language", "browser_timezone", "browser_platform", "browser_user_agent"]],
+    ["Location and notifications", ["permission_geolocation", "permission_notifications"]],
+    ...[...new Set(EXPOSR_HARDWARE_REGISTRY.map(entry => entry.group))].map(group => [
+        group,
+        EXPOSR_HARDWARE_REGISTRY.filter(entry => entry.group === group).map(entry => entry.id)
+    ])
+];
 
-    findings.forEach((finding) => {
-        findingsGrid.appendChild(
-            renderFindingCard(finding)
-        );
-    });
-
-    findingsCount.textContent =
-        `${findings.length} ${
-            findings.length === 1 ? "finding" : "findings"
-        }`;
+function completeHardwareInventory(observations) {
+    const byId = new Map(observations.map(item => [item.id, item]));
+    const extras = [
+        {id:"permission_geolocation", source:"browser_access_boundary", status:"permission_required", value:null},
+        {id:"permission_notifications", source:"browser_access_boundary", status:"permission_required", value:null}
+    ];
+    return [...EXPOSR_HARDWARE_REGISTRY.map(entry => byId.get(entry.id) || {
+        id: entry.id,
+        source: entry.method === "protected" || entry.method === "permission" ? "browser_access_boundary" : "browser_api",
+        status: entry.method === "protected" ? "restricted" : entry.method === "permission" ? "permission_required" : "unsupported",
+        value: null
+    }), ...extras.map(entry => byId.get(entry.id) || entry)];
 }
+
+function findingStatusLabel(finding) {
+    return ({unsupported:"Unsupported", restricted:"Not accessible", permission_required:"Permission required", not_tested:"Not tested", unavailable:"Unavailable"})[finding.status] || "Unavailable";
+}
+
+function renderFindings() {
+    const openGroups = new Set(Array.from(findingsGrid.querySelectorAll("details[open] summary"), e => e.textContent.split(" · ")[0]));
+    const hadGroups = findingsGrid.querySelector("details") !== null;
+    findingsGrid.replaceChildren();
+    highlightsGrid.replaceChildren();
+    const highlights = ["ip_address", "isp_information", "browser_user_agent"];
+    for (const id of highlights) {
+        const finding = findings.find((item) => item.id === id);
+        if (finding) highlightsGrid.appendChild(renderFindingCard(finding));
+    }
+    for (const [name, ids] of GROUPS) {
+        const groupFindings = ids
+            .map(id => findings.find(f => f.id === id))
+            .filter(Boolean)
+            // Stable sort: observed values first; retain registry order within each tier.
+            .sort((a, b) => Number(b.status === "available") - Number(a.status === "available"));
+        if (!groupFindings.length) continue;
+        const group = document.createElement("details");
+        group.className = "finding-group";
+        group.open = hadGroups ? openGroups.has(name) : name === "Network intelligence";
+        const summary = document.createElement("summary");
+        const exposedCount = groupFindings.filter(f => f.status === "available").length;
+        summary.textContent = `${name} · ${exposedCount} exposed · ${groupFindings.length - exposedCount} not exposed`;
+        group.appendChild(summary);
+        const list = document.createElement("div");
+        list.className = "finding-list";
+        for (const finding of groupFindings) {
+            const wrapper = document.createElement("div");
+            wrapper.className = "finding-row-wrap";
+            const row = document.createElement("button");
+            row.type = "button";
+            row.className = "finding-row";
+            row.dataset.findingId = finding.id;
+            row.setAttribute("aria-pressed", String(finding.id === selectedFindingId));
+            const label = document.createElement("span");
+            label.className = "finding-row-label";
+            const indicator = document.createElement("span");
+            indicator.className = "finding-row-indicator";
+            indicator.setAttribute("aria-hidden", "true");
+            indicator.classList.add(
+                finding.status === "available"
+                    ? "is-available"
+                    : finding.status === "unavailable"
+                        ? "is-unavailable"
+                        : "is-restricted"
+            );
+            const labelText = document.createElement("span");
+            labelText.textContent = getTitle(finding);
+            label.append(indicator, labelText);
+            const value = document.createElement("span");
+            value.className = "finding-row-value";
+            value.textContent = finding.status === "available"
+                ? formatCardValue(finding) : findingStatusLabel(finding);
+            if (finding.status !== "available") row.classList.add("is-inaccessible");
+            row.setAttribute("aria-label", `${getTitle(finding)}: ${value.textContent}. ${finding.status === "available" ? "Exposed" : findingStatusLabel(finding)}. View details`);
+            row.append(label, value);
+            row.addEventListener("click", () => selectFinding(finding.id));
+            wrapper.appendChild(row);
+
+            if (permissionFindingNames[finding.id]) {
+                const identified = finding.status === "available";
+                const pending = pendingPermissionRequests.has(finding.id);
+
+                if (!identified) {
+                    const action = document.createElement("button");
+
+                    action.type = "button";
+                    action.className =
+                        "permission-action finding-permission-action";
+
+                    action.textContent = pending
+                        ? "Requesting…"
+                        : "Request access";
+
+                    action.disabled = pending;
+
+                    action.setAttribute(
+                        "aria-label",
+                        `Request access: ${getTitle(finding)}`
+                    );
+
+                    action.addEventListener("click", event => {
+                        event.stopPropagation();
+                        requestFindingPermission(finding.id);
+                    });
+
+                    wrapper.appendChild(action);
+                }
+
+                const message = permissionFeedback.get(finding.id);
+
+                // Don't repeat a successfully detected device name.
+                if (message && !identified) {
+                    const feedback = document.createElement("p");
+
+                    feedback.className = "finding-permission-feedback";
+                    feedback.setAttribute("role", "status");
+                    feedback.textContent = message;
+
+                    wrapper.appendChild(feedback);
+                }
+            }
+
+                        list.appendChild(wrapper);
+                    }
+                    group.appendChild(list);
+                    findingsGrid.appendChild(group);
+                }
+                findingsCount.textContent = `${findings.length} observations · automatic scan`;
+            }
 
 function renderFindingMetadata(finding) {
     detailMetadata.replaceChildren();
@@ -523,7 +708,7 @@ function showFindingDetails(finding) {
             "A browser observation collected during this scan."
     );
 
-    setText(detailValue, formatValue(finding.value));
+    setText(detailValue, finding.status === "available" ? formatValue(finding.value) : findingStatusLabel(finding));
 
     setText(
         detailSource,
@@ -558,7 +743,7 @@ function showFindingDetails(finding) {
     if (finding.status !== "available") {
         setText(
             detailDescription,
-            "Exposr could not obtain this browser signal in the current environment."
+            finding.status === "restricted" ? "Standard browser APIs do not expose this information to ordinary websites." : finding.status === "permission_required" ? "This capability requires a separate permission or user action; Exposr has not requested access." : finding.status === "unsupported" ? "This browser did not expose a usable value through the supported API." : "Exposr could not obtain this observation in the current environment."
         );
 
         setText(
@@ -690,7 +875,7 @@ function showVpnDetails(shouldOpen = true) {
     // Clear any previous finding selection.
     selectedFindingId = null;
 
-    findingsGrid.querySelectorAll(".finding-card").forEach((card) => {
+    reportLayout.querySelectorAll("[data-finding-id]").forEach((card) => {
         card.setAttribute("aria-pressed", "false");
     });
 
@@ -748,7 +933,7 @@ function showVpnDetails(shouldOpen = true) {
 
         const metadata = [
             ["Network organisation", network.name],
-            ["ASN", network.asn == null ? null : `AS${network.asn}`],
+            ["ASN", network.asn == null ? null : /^AS/i.test(String(network.asn)) ? String(network.asn) : `AS${network.asn}`],
             ["Network type", details.network_type],
             [
                 "Approximate location",
@@ -834,12 +1019,12 @@ function closeSidebar() {
     detailSidebar.inert = true;
     
     const selectedCard = Array.from(
-        findingsGrid.querySelectorAll(".finding-card")
+        reportLayout.querySelectorAll("[data-finding-id]")
     ).find(
         (card) => card.dataset.findingId === selectedFindingId
     );
 
-    findingsGrid.querySelectorAll(".finding-card").forEach((card) => {
+    reportLayout.querySelectorAll("[data-finding-id]").forEach((card) => {
         card.setAttribute("aria-pressed", "false");
     });
 
@@ -899,7 +1084,7 @@ function selectFinding(findingId) {
     sidebarMode = "finding";
     sidebarReturnFocus = findingsGrid.querySelector(`[data-finding-id="${findingId}"]`);
 
-    findingsGrid.querySelectorAll(".finding-card").forEach(
+    reportLayout.querySelectorAll("[data-finding-id]").forEach(
         (card) => {
             card.setAttribute(
                 "aria-pressed",
@@ -965,6 +1150,7 @@ async function runScan() {
 
         
         const browserResults = detectBrowserSignals();
+        const hardwareResults = completeHardwareInventory(await detectHardwareSignals());
 
         if (!Array.isArray(browserResults)) {
             throw new Error(
@@ -1131,10 +1317,18 @@ async function runScan() {
         actualFindings = [
         ipFinding,
         ispFinding,
-        ...browserResults
+        ...browserResults,
+        ...hardwareResults
     ];
 
     ExposrVPN.setDetection(vpnDetectionResult);
+    permissionBaseFindings.clear();
+    for (const item of actualFindings) {
+        if (permissionFindingNames[item.id]) permissionBaseFindings.set(item.id, {...item});
+    }
+    const permissionResults = window.ExposrPermissionTests?.getFindings() || [];
+    const overrideIds = new Set(permissionResults.map(item => item.id));
+    actualFindings = [...actualFindings.filter(item => !overrideIds.has(item.id)), ...permissionResults];
     refreshDisplayedFindings();
 
     reportEmpty.hidden = findings.length > 0;
