@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import path from 'node:path';
+const root=process.cwd();
+const template=fs.readFileSync(path.join(root,'templates/index.html'),'utf8');
+const html=template.replace(/\{\{\s*url_for\(\s*['"]static['"]\s*,\s*filename\s*=\s*['"]([^'"]+)['"]\s*\)\s*\}\}/g,(_,name)=>'/static/'+name);
+if(/\{[{%]/.test(html))throw new Error('Unconverted Jinja template directive: inspect index.html');
+fs.mkdirSync(path.join(root,'public'),{recursive:true});
+fs.writeFileSync(path.join(root,'public/index.html'),html);
+fs.cpSync(path.join(root,'static'),path.join(root,'public/static'),{recursive:true,force:true});
+console.log('Generated public/index.html and public/static from existing Exposr files.');

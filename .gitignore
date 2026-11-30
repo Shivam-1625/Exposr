@@ -218,3 +218,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Cloudflare build output and local secrets
+node_modules/
+public/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
